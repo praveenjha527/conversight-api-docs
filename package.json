@@ -1,0 +1,16 @@
+{
+  "name": "conversight-api-docs",
+  "version": "1.0.0",
+  "description": "PayMe API Documentation powered by Mintlify",
+  "scripts": {
+    "dev": "mintlify dev",
+    "build": "echo 'Static files served directly'",
+    "start": "mintlify dev"
+  },
+  "dependencies": {
+    "@mintlify/cli": "latest"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
