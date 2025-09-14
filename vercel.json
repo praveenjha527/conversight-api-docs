@@ -1,6 +1,0 @@
-{
-  "buildCommand": "npx @mintlify/cli@latest build",
-  "outputDirectory": ".mintlify",
-  "installCommand": "npm install @mintlify/cli",
-  "framework": "other"
-}
