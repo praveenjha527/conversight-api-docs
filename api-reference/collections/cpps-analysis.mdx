@@ -1,0 +1,259 @@
+---
+title: "CPPS - Customer Payment Propensity Score Analysis"
+api: "POST https://api.conversight-ai.com/v1/collections/cpps-analysis"
+description: "Analyze customer payment likelihood using PayMe's 5-factor CPPS scoring system"
+---
+
+## Overview
+
+Predict customer payment behavior using PayMe's **Customer Payment Propensity Score (CPPS)** algorithm. This AI-powered system analyzes 5 key behavioral factors during collection calls to determine payment likelihood and recommend optimal collection strategies.
+
+The system uses weighted factor analysis with smart adjustments to categorize customers into 5 distinct payment propensity groups.
+
+## Request Body
+
+<ParamField body="call_id" type="string" required>
+  Unique identifier for the call being analyzed
+</ParamField>
+
+<ParamField body="factors" type="object" required>
+  Customer behavior factors observed during the call
+  <Expandable title="CPPS Factors">
+    <ParamField body="sentiment_engagement" type="integer" required>
+      Customer tone and cooperation level (-2 to +2)
+      <Expandable title="Sentiment Scale">
+        - **+2**: Calm, polite, cooperative and actively engaged
+        - **+1**: Polite/neutral with responsive replies
+        - **0**: Neutral tone, minimal but polite engagement
+        - **-1**: Angry, defensive, evasive, frequent interruptions
+        - **-2**: Hostile/abusive or disconnects/avoids conversation
+      </Expandable>
+    </ParamField>
+    <ParamField body="commitment_willingness" type="integer" required>
+      Payment commitment and willingness indicators (-2 to +2) - **Highest Weight (×5)**
+      <Expandable title="Commitment Scale">
+        - **+2**: Clear, strong commitment (amount + date + mode)
+        - **+1**: Conditional or specific promise
+        - **0**: No mention of repayment commitment
+        - **-1**: Vague excuse ("will try", "let's see")
+        - **-2**: Flat refusal ("Not paying")
+      </Expandable>
+    </ParamField>
+    <ParamField body="financial_hardship" type="integer" required>
+      Financial situation and resolution intent (-2 to +2) - **Second Highest Weight (×4)**
+      <Expandable title="Hardship Scale">
+        - **+2**: Acknowledges hardship + seeks resolution
+        - **+1**: Temporary hardship (salary delay, job switch)
+        - **0**: No hardships mentioned
+        - **-1**: Long-term hardship (job loss, chronic medical)
+        - **-2**: Denial of financial issue but refusing
+      </Expandable>
+    </ParamField>
+    <ParamField body="disputes_risks" type="integer" required>
+      Disputes and compliance risk signals (-2 to +2) - **Weight (×2)**
+      <Expandable title="Disputes Scale">
+        - **+2**: No disputes, cooperative tone, smooth discussion
+        - **+1**: Small queries but open to listening
+        - **0**: Neutral, minor clarifications only
+        - **-1**: Strong dispute, denial of liability, mentions regulator/lawyer
+        - **-2**: Abuse, threats, legal escalations, extreme hostility
+      </Expandable>
+    </ParamField>
+    <ParamField body="resolution_conversion" type="integer" required>
+      Customer readiness to convert and take action (-2 to +2) - **Weight (×2)**
+      <Expandable title="Resolution Scale">
+        - **+2**: Asks for payment details / confirms date
+        - **+1**: Negotiates for settlement but open
+        - **0**: Neutral / still considering
+        - **-1**: Deflects without rejecting
+        - **-2**: Rejects all offers
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="call_id" type="string">
+  Call identifier from request
+</ResponseField>
+
+<ResponseField name="cpps" type="object">
+  Complete CPPS analysis results
+  <Expandable title="CPPS Results">
+    <ResponseField name="base_score" type="number">Base weighted score before adjustments</ResponseField>
+    <ResponseField name="adjustments" type="object">
+      <ResponseField name="synergy_bonuses" type="number">Applied synergy bonuses</ResponseField>
+      <ResponseField name="penalties" type="number">Applied penalties</ResponseField>
+    </ResponseField>
+    <ResponseField name="final_score" type="number">Final CPPS score (-28 to +28 range)</ResponseField>
+    <ResponseField name="category" type="string">Payment likelihood category</ResponseField>
+    <ResponseField name="confidence" type="string">Prediction confidence level</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="factor_breakdown" type="object">
+  Detailed factor contribution analysis
+</ResponseField>
+
+<ResponseField name="recommendations" type="array">
+  Collection strategy recommendations
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.conversight-ai.com/v1/collections/cpps-analysis \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "call_id": "CALL-001-20250115",
+    "factors": {
+      "sentiment_engagement": 1,
+      "commitment_willingness": 2,
+      "financial_hardship": 1,
+      "disputes_risks": 0,
+      "resolution_conversion": 2
+    }
+  }'
+```
+
+```javascript Node.js
+const response = await fetch('https://api.conversight-ai.com/v1/collections/cpps-analysis', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${process.env.API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    call_id: "CALL-001-20250115",
+    factors: {
+      sentiment_engagement: 1,
+      commitment_willingness: 2,
+      financial_hardship: 1,
+      disputes_risks: 0,
+      resolution_conversion: 2
+    }
+  })
+});
+
+const cpps = await response.json();
+
+console.log(`CPPS Score: ${cpps.cpps.final_score}`);
+console.log(`Category: ${cpps.cpps.category}`);
+console.log(`Confidence: ${cpps.cpps.confidence}`);
+
+// Prioritize based on category
+if (cpps.cpps.category === 'likely_to_repay') {
+  console.log('HIGH PRIORITY: Schedule immediate follow-up');
+}
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json CPPS Analysis Response
+{
+  "call_id": "CALL-001-20250115",
+  "cpps": {
+    "base_score": 19,
+    "adjustments": {
+      "synergy_bonuses": 3,
+      "penalties": 0
+    },
+    "final_score": 22,
+    "category": "likely_to_repay",
+    "confidence": "high"
+  },
+  "factor_breakdown": {
+    "sentiment_engagement": {
+      "score": 1,
+      "weight": 1,
+      "contribution": 1
+    },
+    "commitment_willingness": {
+      "score": 2,
+      "weight": 5,
+      "contribution": 10
+    },
+    "financial_hardship": {
+      "score": 1,
+      "weight": 4,
+      "contribution": 4
+    },
+    "disputes_risks": {
+      "score": 0,
+      "weight": 2,
+      "contribution": 0
+    },
+    "resolution_conversion": {
+      "score": 2,
+      "weight": 2,
+      "contribution": 4
+    }
+  },
+  "recommendations": [
+    "Strong payment commitment detected",
+    "Schedule payment confirmation call within 24 hours",
+    "High probability of successful collection",
+    "Consider offering payment plan options"
+  ]
+}
+```
+
+</ResponseExample>
+
+## CPPS Categories
+
+| Category | Score Range | Description | Collection Strategy |
+|----------|-------------|-------------|-------------------|
+| **Likely to repay** | ≥ +14 | High payment probability | Priority follow-up, payment plan setup |
+| **Medium likely to repay** | +6 to +13 | Moderate probability | Regular follow-up, negotiation opportunities |
+| **Low likely to repay** | -2 to +5 | Uncertain prospects | Intensive engagement, hardship assessment |
+| **High risk** | -13 to -3 | Low probability | Escalation consideration, compliance review |
+| **Refusal / not pay** | ≤ -14 | Very low probability | Legal evaluation, account review |
+
+## Smart Adjustments
+
+### Hard Stop Rules
+- **Refusal Hard Stop**: commitment_willingness = -2 → Automatic "Refusal/not pay" category
+- **Escalation Floor**: disputes_risks = -2 → Category cannot be better than "High risk"
+
+### Synergy Bonuses
+- **Strong willingness + no dispute**: +2 bonus when commitment ≥ +2 AND disputes ≥ 0
+- **Positive intent**: +1 bonus when hardship = +2 AND resolution ≥ +1  
+- **Strong conversion**: +1 bonus when resolution = +2
+
+### Penalties
+- **Weak promise + dispute**: -1 penalty when commitment = +1 AND disputes = -1
+- **Severe hostility**: -2 penalty when disputes = -2
+
+## Factor Weights
+
+| Factor | Weight | Impact |
+|--------|--------|---------|
+| **Commitment & Willingness** | ×5 | Highest impact - payment promises |
+| **Financial Hardship** | ×4 | Second highest - ability to pay |
+| **Disputes & Risks** | ×2 | Compliance and escalation risk |
+| **Resolution & Conversion** | ×2 | Action readiness |
+| **Sentiment & Engagement** | ×1 | Base cooperation level |
+
+## Business Impact
+
+### Operational Benefits
+- **Prioritized workload** based on payment likelihood
+- **Compliance risk mitigation** through dispute detection
+- **Resource optimization** focusing on high-probability accounts
+- **Performance tracking** by CPPS category effectiveness
+
+### PayMe Integration
+This system is calibrated for:
+- **Indian customer behavior** patterns and communication styles
+- **PayMe's product portfolio** and customer demographics  
+- **Regulatory environment** including RBI guidelines and consumer protection
+- **Historical performance data** for accurate predictions
+
+<Note>
+  **Key Insight**: The commitment_willingness factor has 5× weight because payment promises are the strongest predictor of actual payment behavior in PayMe's customer base.
+</Note>

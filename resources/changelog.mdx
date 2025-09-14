@@ -1,0 +1,305 @@
+---
+title: 'Changelog'
+description: 'Track updates, new features, and changes to the Conversight AI API'
+---
+
+## Version 1.0.0 - January 2025
+
+### 🚀 Initial Release
+
+The Conversight AI Loan Analytics API is now live with comprehensive support for loan collections, pre-sales, and post-sales analytics.
+
+#### Core Features
+
+<AccordionGroup>
+  <Accordion title="Dashboard Analytics">
+    - **KPI Metrics**: Total calls, agent scores, customer scores, call duration
+    - **Performance Trends**: Time-series data with trend indicators  
+    - **Sentiment Analysis**: Positive/neutral/negative distribution
+    - **Recent Calls**: Real-time call listing with key metrics
+    - **Use Case Support**: Specialized metrics for collections, pre-sales, post-sales
+  </Accordion>
+  
+  <Accordion title="Agent Management">
+    - **Agent Listing**: Paginated agent directory with search and sorting
+    - **Performance Metrics**: Individual agent scoring and statistics
+    - **Activity Tracking**: Call volume and last activity timestamps
+    - **Detailed Profiles**: Comprehensive agent performance analysis
+  </Accordion>
+  
+  <Accordion title="User Administration">
+    - **User Statistics**: System-wide user counts and role distribution
+    - **User Management**: CRUD operations for user accounts
+    - **Role-Based Access**: Admin, agent, and viewer permission levels
+    - **Status Management**: Activate/deactivate user accounts
+  </Accordion>
+  
+  <Accordion title="Use Case Analytics">
+    - **Collections Dashboard**: Recovery rates, compliance scores, promise-to-pay tracking
+    - **Pre-Sales Dashboard**: Conversion rates, lead qualification, pipeline velocity
+    - **Post-Sales Dashboard**: FCR rates, customer health, resolution times
+    - **Call Analysis**: Detailed per-call insights and recommendations
+  </Accordion>
+  
+  <Accordion title="Cross-Platform Analytics">
+    - **Comparison Tools**: Multi-use-case performance comparison
+    - **Business Intelligence**: Strategic insights and optimization recommendations
+    - **Trend Analysis**: Long-term performance patterns and forecasting
+  </Accordion>
+</AccordionGroup>
+
+#### Technical Features
+
+- **Authentication**: Bearer token authentication with API key management
+- **Rate Limiting**: 120 requests/minute with burst capacity to 240
+- **Pagination**: Cursor-based pagination for consistent results
+- **Error Handling**: Comprehensive error codes with actionable suggestions
+- **Webhooks**: Real-time call data delivery with signature verification
+- **Data Security**: PII masking, encryption at rest, audit logging
+
+#### API Endpoints
+
+**Dashboard**
+- `GET /dashboard/metrics` - KPI cards and performance metrics
+- `GET /dashboard/trends` - Performance trend data  
+- `GET /dashboard/sentiment` - Sentiment distribution analysis
+- `GET /dashboard/recent-calls` - Recent call activity
+
+**Agents**  
+- `GET /agents/summary` - Agent summary statistics
+- `GET /agents` - Paginated agent listing
+- `GET /agents/{agent_id}` - Individual agent details
+
+**Users**
+- `GET /users/statistics` - User statistics overview
+- `GET /users` - User management interface
+- `PUT /users/{user_id}/status` - User status updates
+- `POST /users` - User creation
+
+**Collections**
+- `GET /collections/dashboard` - Collections-specific metrics
+- `GET /collections/calls/{call_id}/analysis` - Call analysis
+
+**Pre-Sales**
+- `GET /pre-sales/dashboard` - Sales performance metrics  
+- `GET /pre-sales/calls/{call_id}/analysis` - Lead qualification analysis
+
+**Post-Sales**
+- `GET /post-sales/dashboard` - Support performance metrics
+- `GET /post-sales/calls/{call_id}/analysis` - Support interaction analysis
+
+**Analytics**
+- `GET /analytics/comparison` - Cross-use-case comparison
+- `GET /analytics/business-intelligence` - Strategic insights
+
+**Webhooks**
+- `POST /webhooks/call-data` - Real-time call data ingestion
+
+**Authentication**
+- `POST /auth/login` - Dashboard authentication (optional)
+
+#### Data Formats & Standards
+
+- **Timestamps**: ISO-8601 UTC format (`2025-01-15T10:12:34Z`)
+- **Currency**: Decimal format in account currency (`2450.00`)
+- **Durations**: Seconds as numeric with human-readable display
+- **Scores**: 1-5 scale for agent and customer ratings
+- **Rates**: Decimal format (0.342 = 34.2%)
+
+---
+
+## Upcoming Features
+
+### Q1 2025 Roadmap
+
+<AccordionGroup>
+  <Accordion title="Enhanced Analytics">
+    **Planned Features**:
+    - Predictive analytics for collections success probability
+    - Advanced lead scoring with machine learning models
+    - Customer churn prediction for post-sales
+    - Sentiment trend analysis with emotional intelligence
+    
+    **Expected Release**: February 2025
+  </Accordion>
+  
+  <Accordion title="Integration Enhancements">
+    **Planned Features**:
+    - GraphQL API support for flexible queries
+    - Bulk data export capabilities
+    - Real-time streaming endpoints
+    - Enhanced webhook filtering and routing
+    
+    **Expected Release**: March 2025
+  </Accordion>
+  
+  <Accordion title="Compliance & Security">
+    **Planned Features**:
+    - GDPR right-to-be-forgotten automation
+    - Enhanced PII detection and masking
+    - SOC 2 Type II compliance certification
+    - Multi-region data residency options
+    
+    **Expected Release**: Q1 2025
+  </Accordion>
+</AccordionGroup>
+
+### Q2 2025 Roadmap
+
+<AccordionGroup>
+  <Accordion title="Advanced Reporting">
+    **Planned Features**:
+    - Custom report builder API
+    - Scheduled report delivery
+    - White-label reporting capabilities  
+    - Interactive dashboard embedding
+    
+    **Expected Release**: April 2025
+  </Accordion>
+  
+  <Accordion title="AI/ML Enhancements">
+    **Planned Features**:
+    - Real-time coaching suggestions
+    - Automated quality scoring
+    - Conversation summarization
+    - Next-best-action recommendations
+    
+    **Expected Release**: May 2025
+  </Accordion>
+  
+  <Accordion title="Enterprise Features">
+    **Planned Features**:
+    - Multi-tenant organization support
+    - Advanced user role management
+    - Custom compliance rule engine
+    - Enterprise SSO integration
+    
+    **Expected Release**: June 2025
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Migration Guides
+
+### From Beta to v1.0
+
+<Note>
+  **Beta Users**: If you were using our beta API, please review the migration guide below to update your integration.
+</Note>
+
+#### Breaking Changes
+
+1. **Authentication Format**
+   ```diff
+   - Authorization: Token abc123
+   + Authorization: Bearer sk_live_abc123
+   ```
+
+2. **Use Case Parameter**
+   ```diff
+   - GET /metrics?type=collections
+   + GET /dashboard/metrics?use_case=loan_collections
+   ```
+
+3. **Response Structure**
+   ```diff
+   - { "data": {...}, "meta": {...} }
+   + { "metrics": {...}, "use_case_specific_metrics": {...} }
+   ```
+
+#### New Requirements
+
+- All endpoints now require `use_case` parameter
+- API keys must be regenerated (beta keys deprecated)
+- Webhook signatures now required for security
+
+#### Migration Steps
+
+<Steps>
+  <Step title="Generate New API Keys">
+    Log into your dashboard and generate v1.0 API keys
+  </Step>
+  <Step title="Update Authentication">
+    Change token format to Bearer authentication
+  </Step>
+  <Step title="Add Use Case Parameters">
+    Update all API calls to include required use_case parameter
+  </Step>
+  <Step title="Update Response Parsing">
+    Modify code to handle new response structure
+  </Step>
+  <Step title="Implement Webhook Security">
+    Add signature verification to webhook endpoints
+  </Step>
+  <Step title="Test Integration">
+    Thoroughly test updated integration in staging environment
+  </Step>
+</Steps>
+
+---
+
+## Support & Feedback
+
+### Getting Help
+
+<CardGroup cols={2}>
+  <Card title="Documentation" icon="book" href="/introduction">
+    Complete API documentation with examples and guides
+  </Card>
+  <Card title="Support" icon="life-ring" href="mailto:support@conversight-ai.com">
+    Email support for technical questions and issues
+  </Card>
+</CardGroup>
+
+### Feedback Channels
+
+We value your feedback and use it to prioritize new features:
+
+- **Feature Requests**: [features@conversight-ai.com](mailto:features@conversight-ai.com)
+- **Bug Reports**: [bugs@conversight-ai.com](mailto:bugs@conversight-ai.com)  
+- **Documentation**: [docs@conversight-ai.com](mailto:docs@conversight-ai.com)
+- **Community**: [Discord Community](https://discord.gg/conversight-ai)
+
+### Status Page
+
+Monitor API status and planned maintenance:
+- **Status Page**: [status.conversight-ai.com](https://status.conversight-ai.com)
+- **Incident History**: View past issues and resolutions
+- **Maintenance Schedule**: Advance notice of planned downtime
+
+---
+
+## API Versioning Policy
+
+### Versioning Strategy
+
+- **Path-based versioning**: `/v1`, `/v2`, etc.
+- **Backwards compatibility**: v1 endpoints remain available after v2 launch
+- **Deprecation timeline**: 12 months notice before version retirement
+- **Breaking changes**: Only introduced in new major versions
+
+### What Constitutes a Breaking Change
+
+- Removing endpoints or parameters
+- Changing response data types
+- Modifying authentication requirements  
+- Altering rate limiting behavior
+- Changes to webhook payload structure
+
+### Non-Breaking Changes
+
+These changes may be introduced without version increments:
+- Adding new endpoints
+- Adding optional parameters
+- Adding fields to responses
+- Improving error messages
+- Performance optimizations
+
+<Warning>
+  **Version Support**: Each major version is supported for at least 2 years after the next version's release. Plan your migrations accordingly.
+</Warning>
+
+<Tip>
+  **Stay Updated**: Subscribe to our [developer newsletter](https://conversight-ai.com/developers/newsletter) for advance notice of new features and changes.
+</Tip>

@@ -1,0 +1,461 @@
+---
+title: "Filter Calls"
+api: "POST https://api.conversight-ai.com/v1/calls/filter"
+description: "Apply advanced filtering criteria to search for specific calls"
+---
+
+## Overview
+
+Apply complex filtering criteria to search for calls matching specific parameters. This endpoint is optimized for Indian financial services operations, supporting advanced filtering for loan collections, EMI follow-ups, and payment reminders. The API provides more advanced filtering capabilities than the standard list endpoint, allowing for region-based, language-based, and loan-type filtering along with score and duration ranges.
+
+## Request Body
+
+<ParamField body="customer_score" type="object">
+  Filter by customer experience score range
+  <Expandable title="Customer Score Filter">
+    <ParamField body="min" type="number">Minimum customer score (0-5)</ParamField>
+    <ParamField body="max" type="number">Maximum customer score (0-5)</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="agent_score" type="object">
+  Filter by agent performance score range
+  <Expandable title="Agent Score Filter">
+    <ParamField body="min" type="number">Minimum agent score (0-5)</ParamField>
+    <ParamField body="max" type="number">Maximum agent score (0-5)</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="call_type" type="array">
+  Filter by call types
+  <Expandable title="Call Type Options">
+    - `inbound` - Inbound calls (customer-initiated)
+    - `outbound` - Outbound calls (agent-initiated)
+    - `missed` - Missed calls requiring follow-up
+    - `automated` - IVR or automated reminder calls
+  </Expandable>
+</ParamField>
+
+<ParamField body="duration" type="object">
+  Filter by call duration range (in seconds)
+  <Expandable title="Duration Filter">
+    <ParamField body="min" type="number">Minimum duration in seconds</ParamField>
+    <ParamField body="max" type="number">Maximum duration in seconds</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="date_range" type="object">
+  Filter by date range
+  <Expandable title="Date Range Filter">
+    <ParamField body="start" type="string">Start date (ISO-8601)</ParamField>
+    <ParamField body="end" type="string">End date (ISO-8601)</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="agents" type="array">
+  Filter by specific agents
+  <Expandable title="Agent Filter">
+    <ParamField body="agent_ids" type="array">List of agent IDs</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="customers" type="array">
+  Filter by specific customers
+  <Expandable title="Customer Filter">
+    <ParamField body="customer_ids" type="array">List of customer IDs</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="outcome" type="array">
+  Filter by call outcomes
+  <Expandable title="Outcome Options">
+    - `emi_restructured` - EMI payment plan restructured
+    - `moratorium_approved` - Moratorium period approved
+    - `full_payment` - Full payment received or promised
+    - `partial_payment` - Partial payment received or promised
+    - `digital_payment_setup` - Digital payment method setup (UPI/NEFT)
+    - `no_resolution` - No resolution achieved
+    - `escalation` - Call escalated to supervisor
+    - `follow_up` - Follow-up scheduled
+    - `legal_notice` - Legal proceedings discussed
+    - `kyc_update` - KYC documents requested or updated
+  </Expandable>
+</ParamField>
+
+<ParamField body="pagination" type="object">
+  Pagination parameters
+  <Expandable title="Pagination Options">
+    <ParamField body="page_size" type="number" default="10">Results per page</ParamField>
+    <ParamField body="cursor" type="string">Pagination cursor</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="region" type="array">
+  Filter by Indian geographical regions
+  <Expandable title="Region Options">
+    - `north` - North India (Delhi, UP, Haryana, etc.)
+    - `south` - South India (Tamil Nadu, Karnataka, etc.)
+    - `east` - East India (West Bengal, Odisha, etc.)
+    - `west` - West India (Maharashtra, Gujarat, etc.)
+    - `central` - Central India (MP, Chhattisgarh, etc.)
+    - `northeast` - Northeast India (Assam, etc.)
+  </Expandable>
+</ParamField>
+
+<ParamField body="branch" type="array">
+  Filter by specific branch offices
+  <Expandable title="Branch Examples">
+    - `mumbai` - Mumbai branch
+    - `delhi` - Delhi branch
+    - `bangalore` - Bangalore branch
+    - `chennai` - Chennai branch
+    - `kolkata` - Kolkata branch
+    - `hyderabad` - Hyderabad branch
+    - `pune` - Pune branch
+    - `ahmedabad` - Ahmedabad branch
+  </Expandable>
+</ParamField>
+
+<ParamField body="language" type="array">
+  Filter by call language
+  <Expandable title="Language Options">
+    - `hindi` - Hindi language calls
+    - `english` - English language calls
+    - `tamil` - Tamil language calls
+    - `telugu` - Telugu language calls
+    - `marathi` - Marathi language calls
+    - `bengali` - Bengali language calls
+    - `gujarati` - Gujarati language calls
+    - `kannada` - Kannada language calls
+    - `malayalam` - Malayalam language calls
+  </Expandable>
+</ParamField>
+
+<ParamField body="loan_type" type="array">
+  Filter by loan category
+  <Expandable title="Loan Type Options">
+    - `personal` - Personal loans
+    - `home` - Home loans/mortgages
+    - `vehicle` - Vehicle/auto loans
+    - `education` - Education loans
+    - `business` - Business/MSME loans
+    - `gold` - Gold loans
+    - `microfinance` - Microfinance loans
+    - `credit_card` - Credit card dues
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="calls" type="array">
+  List of call records matching the filter criteria
+  <Expandable title="Call Record">
+    <ResponseField name="call_id" type="string">Unique call identifier</ResponseField>
+    <ResponseField name="agent_id" type="string">Agent identifier</ResponseField>
+    <ResponseField name="agent_name" type="string">Agent's name</ResponseField>
+    <ResponseField name="customer_id" type="string">Customer identifier</ResponseField>
+    <ResponseField name="customer_name" type="string">Customer's name</ResponseField>
+    <ResponseField name="timestamp" type="string">Call date and time (ISO-8601)</ResponseField>
+    <ResponseField name="duration_seconds" type="number">Call duration in seconds</ResponseField>
+    <ResponseField name="duration" type="string">Formatted call duration (MM:SS)</ResponseField>
+    <ResponseField name="call_type" type="string">Inbound or outbound</ResponseField>
+    <ResponseField name="agent_score" type="number">Agent performance score (0-5)</ResponseField>
+    <ResponseField name="customer_score" type="number">Customer experience score (0-5)</ResponseField>
+    <ResponseField name="summary" type="string">Brief summary of call outcome</ResponseField>
+    <ResponseField name="user_id" type="string">User ID associated with the call</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="metrics" type="object">
+  Aggregate metrics for the filtered calls
+  <Expandable title="Metrics">
+    <ResponseField name="average_agent_score" type="number">Average agent performance score</ResponseField>
+    <ResponseField name="average_customer_score" type="number">Average customer experience score</ResponseField>
+    <ResponseField name="total_calls" type="number">Total number of calls matching filters</ResponseField>
+    <ResponseField name="average_duration" type="string">Average call duration</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  Pagination information
+  <Expandable title="Pagination">
+    <ResponseField name="next_cursor" type="string">Cursor for fetching next page</ResponseField>
+    <ResponseField name="total_count" type="number">Total number of results</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.conversight-ai.com/v1/calls/filter \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_score": {
+      "min": 2.5,
+      "max": 3
+    },
+    "agent_score": {
+      "min": 3,
+      "max": 5
+    },
+    "call_type": ["inbound", "outbound"],
+    "duration": {
+      "min": 300,
+      "max": 900
+    },
+    "pagination": {
+      "page_size": 10
+    }
+  }'
+```
+
+```javascript Node.js
+const filterCalls = async () => {
+  const response = await fetch(
+    'https://api.conversight-ai.com/v1/calls/filter',
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        customer_score: {
+          min: 2.5,
+          max: 3
+        },
+        agent_score: {
+          min: 3,
+          max: 5
+        },
+        call_type: ['inbound', 'outbound'],
+        duration: {
+          min: 300,
+          max: 900
+        },
+        pagination: {
+          page_size: 10
+        }
+      })
+    }
+  );
+  
+  return await response.json();
+};
+
+// Process filtered results
+const processFilteredCalls = async () => {
+  const data = await filterCalls();
+  console.log(`Found ${data.pagination.total_count} matching calls`);
+  
+  // Process the first page of results
+  data.calls.forEach(call => {
+    console.log(`Call ${call.call_id}: Agent: ${call.agent_name}, Score: ${call.agent_score}`);
+  });
+  
+  // Fetch next page if available
+  if (data.pagination.next_cursor) {
+    // Implement pagination handling
+  }
+};
+```
+
+```python Python
+import requests
+import os
+import json
+
+def filter_calls():
+    response = requests.post(
+        'https://api.conversight-ai.com/v1/calls/filter',
+        headers={
+            'Authorization': f'Bearer {os.environ["API_KEY"]}',
+            'Content-Type': 'application/json'
+        },
+        json={
+            'customer_score': {
+                'min': 2.5,
+                'max': 3
+            },
+            'agent_score': {
+                'min': 3,
+                'max': 5
+            },
+            'call_type': ['inbound', 'outbound'],
+            'duration': {
+                'min': 300,
+                'max': 900
+            },
+            'pagination': {
+                'page_size': 10
+            }
+        }
+    )
+    
+    return response.json()
+
+# Process filtered results
+data = filter_calls()
+print(f"Found {data['pagination']['total_count']} matching calls")
+
+# Process the first page of results
+for call in data['calls']:
+    print(f"Call {call['call_id']}: Agent: {call['agent_name']}, Score: {call['agent_score']}")
+
+# Fetch next page if available
+if data['pagination']['next_cursor']:
+    # Implement pagination handling
+    pass
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Response
+{
+  "metrics": {
+    "average_agent_score": 3.9,
+    "average_customer_score": 2.8,
+    "total_calls": 15,
+    "average_duration": "08:12"
+  },
+  "calls": [
+    {
+      "user_id": "12345678",
+      "call_id": "MUM-CALL-042",
+      "timestamp": "2025-08-25T09:52:00Z",
+      "date": "25th Aug 2025, 09:52 AM",
+      "agent_id": "agent_neha_gupta",
+      "agent_name": "Neha Gupta",
+      "customer_id": "cust_13579",
+      "customer_name": "Suresh Patel",
+      "duration_seconds": 610,
+      "duration": "10:10",
+      "call_type": "inbound",
+      "agent_score": 3.8,
+      "customer_score": 2.2,
+      "branch": "Mumbai",
+      "language": "Hindi",
+      "loan_type": "vehicle",
+      "summary": "Customer requested EMI moratorium due to business slowdown"
+    },
+    {
+      "user_id": "12345678",
+      "call_id": "DEL-CALL-023",
+      "timestamp": "2025-08-25T09:52:00Z",
+      "date": "25th Aug 2025, 09:52 AM",
+      "agent_id": "agent_amit_sharma",
+      "agent_name": "Amit Sharma",
+      "customer_id": "cust_97531",
+      "customer_name": "Priya Verma",
+      "duration_seconds": 934,
+      "duration": "15:34",
+      "call_type": "inbound",
+      "agent_score": 4.2,
+      "customer_score": 2.8,
+      "branch": "Delhi",
+      "language": "Hindi",
+      "loan_type": "personal",
+      "summary": "EMI restructuring plan negotiated and approved"
+    }
+  ],
+  "pagination": {
+    "next_cursor": "eyJvZmZzZXQiOjEwfQ==",
+    "total_count": 15
+  }
+}
+```
+
+</ResponseExample>
+
+## Filter Combinations
+
+<CodeGroup>
+
+```json Score Range Filter
+{
+  "customer_score": {
+    "min": 2.5,
+    "max": 3
+  },
+  "agent_score": {
+    "min": 3,
+    "max": 5
+  }
+}
+```
+
+```json Call Type and Duration Filter
+{
+  "call_type": ["inbound"],
+  "duration": {
+    "min": 300,
+    "max": 600
+  }
+}
+```
+
+```json Agent and Date Range Filter
+{
+  "agents": {
+    "agent_ids": ["agent_priya_sharma", "agent_amit_patel"]
+  },
+  "date_range": {
+    "start": "2025-08-01T00:00:00Z",
+    "end": "2025-08-31T23:59:59Z"
+  }
+}
+```
+
+```json Region and Language Filter
+{
+  "region": ["south", "west"],
+  "language": ["tamil", "marathi"],
+  "date_range": {
+    "start": "2025-08-01T00:00:00Z",
+    "end": "2025-08-31T23:59:59Z"
+  }
+}
+```
+
+```json Loan Type and Outcome Filter
+{
+  "loan_type": ["vehicle", "personal"],
+  "outcome": ["emi_restructured", "moratorium_approved"],
+  "branch": ["mumbai", "pune", "bangalore"]
+}
+```
+
+</CodeGroup>
+
+## Usage Notes
+
+<Note>
+  **Performance**: For complex filters on large datasets, consider increasing the timeout settings in your client code. This is especially important when filtering across multiple regions or languages.
+</Note>
+
+<Tip>
+  **Regional Analysis**: Use the region and branch filters to analyze performance across different parts of India. This is useful for identifying regional trends in loan repayment behaviors.
+</Tip>
+
+<Tip>
+  **Language Optimization**: Filter by language to analyze agent performance with specific language speakers. This helps in optimizing agent assignments based on language proficiency.
+</Tip>
+
+<Tip>
+  **Exporting**: Use the filter endpoint with the export parameter to download filtered results in CSV format for offline analysis or reporting to regulatory bodies.
+</Tip>
+
+<Warning>
+  **Filter Limits**: A maximum of 10 filter criteria can be applied in a single request. For more complex queries, consider making multiple filtered requests.
+</Warning>
+
+<Warning>
+  **Data Privacy**: All filtered data is subject to Indian data protection regulations. PII data is masked in accordance with RBI guidelines.
+</Warning>
+
+<Warning>
+  **Festival Seasonality**: When analyzing repayment patterns, consider Indian festival seasons (Diwali, Eid, etc.) which may affect payment behaviors and call volumes.
+</Warning>

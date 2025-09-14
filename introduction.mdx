@@ -1,0 +1,91 @@
+---
+title: Introduction
+description: 'Welcome to the Conversight AI API for PayMe - Advanced call analytics with CPPS and AQS scoring'
+---
+
+## Conversight AI for PayMe
+
+Conversight AI provides PayMe with advanced call analytics featuring two proprietary scoring systems: **Customer Payment Propensity Score (CPPS)** and **Agent Quality Score (AQS)**. This API enables real-time analysis of collections calls with sophisticated scoring algorithms tailored for PayMe's operations.
+
+<CardGroup cols={2}>
+  <Card
+    title="CPPS - Customer Payment Propensity Score"
+    icon="chart-line"
+    href="/concepts/cpps-scoring"
+  >
+    Advanced 5-factor scoring system that predicts customer payment likelihood using sentiment, commitment, financial hardship, disputes, and conversion signals.
+  </Card>
+  <Card
+    title="AQS - Agent Quality Score"
+    icon="user-check"
+    href="/concepts/aqs-scoring"
+  >
+    Comprehensive agent evaluation across Regulatory Governance (35%), Collections Quality (25%), and Collections Efficiency (40%) with smart adjustments.
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="Real-time Analytics">
+    Get instant insights into call performance, agent effectiveness, and customer sentiment with live dashboards and metrics.
+  </Accordion>
+  
+  <Accordion title="Multi-Use Case Support">
+    Unified API supporting loan collections, pre-sales, and post-sales operations with specialized metrics for each domain.
+  </Accordion>
+  
+  <Accordion title="Compliance Monitoring">
+    Built-in regulatory compliance checks for Indian financial services including RBI guidelines, SARFAESI Act compliance, and detailed violation tracking.
+  </Accordion>
+  
+  <Accordion title="Webhook Integration">
+    Seamless integration with your existing call systems through robust webhook endpoints with retry logic.
+  </Accordion>
+</AccordionGroup>
+
+## API Overview
+
+The Conversight AI API is built with modern REST principles and provides:
+
+- **Base URL**: `https://api.conversight-ai.com/v1`
+- **Authentication**: Bearer token authentication
+- **Format**: JSON request/response bodies
+- **Versioning**: Path-based versioning (`/v1`)
+- **Rate Limits**: 120 requests/minute (burst 240)
+- **Pagination**: Cursor-based pagination for large datasets
+
+<Note>
+  All API endpoints require HTTPS and a valid API key. Make sure to keep your API key secure and never expose it in client-side code.
+</Note>
+
+## Quick Start
+
+Ready to get started? Follow our quick start guide to make your first API call in minutes.
+
+<Card
+  title="Quick Start Guide"
+  icon="rocket"
+  href="/quickstart"
+>
+  Get up and running with the Conversight AI API in under 5 minutes.
+</Card>
+
+## Need Help?
+
+<CardGroup cols={2}>
+  <Card
+    title="API Reference"
+    icon="code"
+    href="/api-reference"
+  >
+    Detailed documentation for all API endpoints with examples and response schemas.
+  </Card>
+  <Card
+    title="Integration Guides"
+    icon="book-open"
+    href="/guides/webhook-setup"
+  >
+    Step-by-step guides for common integration patterns and use cases.
+  </Card>
+</CardGroup>

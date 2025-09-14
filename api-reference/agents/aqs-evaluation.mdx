@@ -1,0 +1,227 @@
+---
+title: "AQS - Agent Quality Score Evaluation"
+api: "POST https://api.conversight-ai.com/v1/agents/aqs-evaluation"
+description: "Calculate comprehensive Agent Quality Score based on PayMe's 3-tier evaluation system"
+---
+
+## Overview
+
+Evaluate agent performance using PayMe's **Agent Quality Score (AQS)** system. This endpoint processes call data through three critical evaluation dimensions:
+
+- **Regulatory Governance (35%)** - All-or-nothing compliance requirements
+- **Collections Quality Audit (25%)** - Professionalism and process adherence  
+- **Collections Efficiency (40%)** - Productivity and recovery effectiveness
+
+The system includes smart adjustments, synergy bonuses, and penalties to provide nuanced performance evaluation.
+
+## Request Body
+
+<ParamField body="call_id" type="string" required>
+  Unique identifier for the call being evaluated
+</ParamField>
+
+<ParamField body="agent_id" type="string" required>
+  PayMe agent identifier
+</ParamField>
+
+<ParamField body="regulatory_governance" type="object" required>
+  Compliance parameters (binary 0/5 scoring)
+  <Expandable title="Regulatory Parameters">
+    <ParamField body="no_abusive_language" type="integer" required>Score 0-5 for abusive language check</ParamField>
+    <ParamField body="no_misrepresentation" type="integer" required>Score 0-5 for misrepresentation check</ParamField>
+    <ParamField body="no_third_party_disclosure" type="integer" required>Score 0-5 for privacy compliance</ParamField>
+    <ParamField body="no_pii_asked" type="integer" required>Score 0-5 for PII protection</ParamField>
+    <ParamField body="mandatory_disclosures" type="integer" required>Score 0-5 for disclosure compliance</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="quality_audit" type="object" required>
+  Quality assessment parameters (0-5 scale)
+  <Expandable title="Quality Parameters">
+    <ParamField body="opening_rpc" type="integer" required>Right-party confirmation quality (0-5)</ParamField>
+    <ParamField body="communication_quality" type="integer" required>Tone, empathy, listening skills (0-5)</ParamField>
+    <ParamField body="objection_handling" type="integer" required>Customer concern resolution (0-5)</ParamField>
+    <ParamField body="script_adherence" type="integer" required>Process compliance (0-5)</ParamField>
+    <ParamField body="closing_quality" type="integer" required>Professional call conclusion (0-5)</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="efficiency_metrics" type="object" required>
+  Performance and productivity measures (0-5 scale)
+  <Expandable title="Efficiency Parameters">
+    <ParamField body="ptp_conversion" type="integer" required>Payment commitment success (0-5)</ParamField>
+    <ParamField body="negotiation_ability" type="integer" required>Settlement negotiation skills (0-5)</ParamField>
+    <ParamField body="resolution_effectiveness" type="integer" required>Call outcome quality (0-5)</ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="call_id" type="string">
+  Call identifier from request
+</ResponseField>
+
+<ResponseField name="agent_id" type="string">
+  Agent identifier from request
+</ResponseField>
+
+<ResponseField name="aqs" type="object">
+  Complete AQS evaluation results
+  <Expandable title="AQS Results">
+    <ResponseField name="final_score" type="number">Final AQS score (0-100)</ResponseField>
+    <ResponseField name="grade" type="string">Performance grade (exemplary, strong, meets_expectations, needs_improvement, fail_retrain)</ResponseField>
+    <ResponseField name="component_scores" type="object">
+      <ResponseField name="regulatory_governance" type="number">RG component score</ResponseField>
+      <ResponseField name="quality_audit" type="number">CQA component score</ResponseField>
+      <ResponseField name="efficiency" type="number">CE component score</ResponseField>
+    </ResponseField>
+    <ResponseField name="adjustments" type="object">
+      <ResponseField name="bonuses" type="number">Applied synergy bonuses</ResponseField>
+      <ResponseField name="penalties" type="number">Applied penalties</ResponseField>
+      <ResponseField name="gates_applied" type="array">Process gates triggered</ResponseField>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="recommendations" type="array">
+  Performance improvement suggestions
+</ResponseField>
+
+<ResponseField name="improvement_areas" type="array">
+  Specific areas needing attention
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.conversight-ai.com/v1/agents/aqs-evaluation \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "call_id": "CALL-001-20250115",
+    "agent_id": "agent_priya_sharma",
+    "regulatory_governance": {
+      "no_abusive_language": 5,
+      "no_misrepresentation": 5,
+      "no_third_party_disclosure": 5,
+      "no_pii_asked": 5,
+      "mandatory_disclosures": 5
+    },
+    "quality_audit": {
+      "opening_rpc": 4,
+      "communication_quality": 5,
+      "objection_handling": 5,
+      "script_adherence": 5,
+      "closing_quality": 5
+    },
+    "efficiency_metrics": {
+      "ptp_conversion": 5,
+      "negotiation_ability": 4,
+      "resolution_effectiveness": 5
+    }
+  }'
+```
+
+```javascript Node.js
+const response = await fetch('https://api.conversight-ai.com/v1/agents/aqs-evaluation', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${process.env.API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    call_id: "CALL-001-20250115",
+    agent_id: "agent_priya_sharma",
+    regulatory_governance: {
+      no_abusive_language: 5,
+      no_misrepresentation: 5,
+      no_third_party_disclosure: 5,
+      no_pii_asked: 5,
+      mandatory_disclosures: 5
+    },
+    quality_audit: {
+      opening_rpc: 4,
+      communication_quality: 5,
+      objection_handling: 5,
+      script_adherence: 5,
+      closing_quality: 5
+    },
+    efficiency_metrics: {
+      ptp_conversion: 5,
+      negotiation_ability: 4,
+      resolution_effectiveness: 5
+    }
+  })
+});
+
+const aqs = await response.json();
+
+console.log(`AQS Score: ${aqs.aqs.final_score}`);
+console.log(`Grade: ${aqs.aqs.grade}`);
+console.log(`Regulatory Compliance: ${aqs.aqs.component_scores.regulatory_governance > 0 ? 'PASS' : 'FAIL'}`);
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json AQS Evaluation Response
+{
+  "call_id": "CALL-001-20250115",
+  "agent_id": "agent_priya_sharma",
+  "aqs": {
+    "final_score": 99.98,
+    "grade": "exemplary",
+    "component_scores": {
+      "regulatory_governance": 35.00,
+      "quality_audit": 24.38,
+      "efficiency": 37.60
+    },
+    "adjustments": {
+      "bonuses": 3,
+      "penalties": 0,
+      "gates_applied": []
+    }
+  },
+  "recommendations": [
+    "Maintain excellent regulatory compliance",
+    "Continue strong PTP conversion performance",
+    "Model for team training and best practices"
+  ],
+  "improvement_areas": []
+}
+```
+
+</ResponseExample>
+
+## Grade Bands
+
+| Grade | Score Range | Performance Level | Action Required |
+|-------|-------------|-------------------|-----------------|
+| **Exemplary** | 90-100 | Exceptional performance | Recognition, mentoring opportunities |
+| **Strong** | 80-89 | Solid performance | Minor coaching, maintain standards |
+| **Meets Expectations** | 70-79 | Acceptable performance | Standard monitoring |
+| **Needs Improvement** | 60-69 | Below standard | Targeted coaching plan |
+| **Fail / Retrain** | 0-59 | Significant deficiencies | Immediate intervention required |
+
+## Key Features
+
+### Regulatory Compliance Focus
+- **All-or-nothing scoring** for regulatory governance
+- **Zero tolerance** for compliance breaches
+- Automatic flagging of violations
+
+### Smart Adjustments
+- **Synergy bonuses** for high-performing combinations
+- **Process gates** that limit scores based on critical failures
+- **Penalties** for inconsistent performance patterns
+
+### PayMe Calibration
+This scoring system is specifically tuned for PayMe's:
+- Indian regulatory environment (RBI guidelines, SARFAESI Act)
+- Customer base and communication patterns
+- Operational standards and performance expectations
+
+<Note>
+  **Critical**: Any regulatory governance parameter scoring 0 results in automatic zero for the entire RG component (35 points), regardless of other scores.
+</Note>

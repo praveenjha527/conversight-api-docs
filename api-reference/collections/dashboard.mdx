@@ -1,0 +1,318 @@
+---
+title: "PayMe Collections Dashboard"
+api: "GET https://api.conversight-ai.com/v1/collections/dashboard"
+description: "Get comprehensive PayMe collections metrics including CPPS and AQS scoring"
+---
+
+## Overview
+
+Retrieve PayMe's comprehensive collections performance metrics featuring **Customer Payment Propensity Score (CPPS)** and **Agent Quality Score (AQS)** alongside traditional collections KPIs. This endpoint provides all data needed for PayMe's collections management dashboard with advanced AI-powered scoring.
+
+## Parameters
+
+<ParamField query="date_range" type="string" default="30d">
+  Time period for collections analysis
+  <Expandable title="Available Ranges">
+    - `7d` - Last 7 days
+    - `30d` - Last 30 days (default)
+    - `90d` - Last 90 days
+    - `1y` - Last year
+  </Expandable>
+</ParamField>
+
+<ParamField query="department" type="string">
+  Filter by collections team or department
+</ParamField>
+
+<ParamField query="portfolio_segment" type="string">
+  Filter by portfolio characteristics
+  <Expandable title="Portfolio Segments">
+    - `aged_30` - 30+ days past due
+    - `aged_60` - 60+ days past due
+    - `aged_90` - 90+ days past due
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="performance_metrics" type="object">
+  Core collections performance indicators
+  <Expandable title="Performance Metrics">
+    <ResponseField name="recovery_rate" type="object">Debt recovery success rate</ResponseField>
+    <ResponseField name="promise_to_pay_rate" type="object">Payment commitment rate</ResponseField>
+    <ResponseField name="right_party_contact_rate" type="object">Verified debtor contact rate</ResponseField>
+    <ResponseField name="first_call_resolution_rate" type="object">Single-call resolution rate</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="portfolio_overview" type="object">
+  Portfolio composition and health metrics
+  <Expandable title="Portfolio Analysis">
+    <ResponseField name="total_outstanding" type="object">Total debt amount</ResponseField>
+    <ResponseField name="accounts_in_collections" type="object">Active account count</ResponseField>
+    <ResponseField name="average_balance" type="object">Mean account balance</ResponseField>
+    <ResponseField name="aging_distribution" type="object">Debt age breakdown</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="compliance_overview" type="object">
+  Regulatory compliance monitoring
+  <Expandable title="Compliance Metrics">
+    <ResponseField name="overall_compliance_score" type="object">Overall compliance rating</ResponseField>
+    <ResponseField name="violations_detected" type="object">Violation count and types</ResponseField>
+    <ResponseField name="regulatory_risks" type="array">Identified compliance risks</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="scoring_analytics" type="object">
+  AQS and CPPS scoring insights for PayMe operations
+  <Expandable title="Scoring Analytics">
+    <ResponseField name="aqs_summary" type="object">Agent Quality Score distribution and trends</ResponseField>
+    <ResponseField name="cpps_summary" type="object">Customer Payment Propensity Score analysis</ResponseField>
+    <ResponseField name="scoring_correlations" type="object">Correlation between AQS, CPPS and collection outcomes</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="operational_insights" type="object">
+  Process efficiency and optimization insights
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/collections/dashboard \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "date_range=90d" \
+  --data-urlencode "portfolio_segment=high_value"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/collections/dashboard?' + 
+  new URLSearchParams({
+    date_range: '30d',
+    department: 'collections_team_a'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const dashboard = await response.json();
+
+// Extract key metrics
+const recoveryRate = dashboard.performance_metrics.recovery_rate.value;
+const complianceScore = dashboard.compliance_overview.overall_compliance_score.value;
+const totalOutstanding = dashboard.portfolio_overview.total_outstanding.value;
+
+console.log(`Recovery Rate: ${(recoveryRate * 100).toFixed(1)}%`);
+console.log(`Compliance Score: ${(complianceScore * 100).toFixed(1)}%`);
+console.log(`Portfolio Value: ₹${totalOutstanding.toLocaleString()}`);
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Collections Dashboard Response
+{
+  "performance_metrics": {
+    "recovery_rate": {
+      "value": 0.342,
+      "display": "34.2%",
+      "previous_period": 0.298,
+      "change_percent": 14.8,
+      "trend": "up",
+      "industry_benchmark": 0.285,
+      "target": 0.400
+    },
+    "promise_to_pay_rate": {
+      "value": 0.567,
+      "display": "56.7%",
+      "confidence_breakdown": {
+        "high_confidence": 0.234,
+        "medium_confidence": 0.189,
+        "low_confidence": 0.144
+      },
+      "conversion_rate": 0.68
+    },
+    "right_party_contact_rate": {
+      "value": 0.743,
+      "display": "74.3%",
+      "previous_period": 0.721,
+      "improvement_factors": ["better_skip_tracing", "updated_contact_data"]
+    },
+    "first_call_resolution_rate": {
+      "value": 0.287,
+      "display": "28.7%",
+      "target": 0.350,
+      "gap_analysis": "Need 6.3% improvement to reach target"
+    }
+  },
+  "portfolio_overview": {
+    "total_outstanding": {
+      "value": 18500000.00,
+      "display": "₹1,85,00,000",
+      "currency": "INR",
+      "change_from_previous": 950000.00,
+      "change_percent": 5.4
+    },
+    "accounts_in_collections": {
+      "value": 1247,
+      "active": 1089,
+      "inactive": 158,
+      "new_this_period": 87
+    },
+    "average_balance": {
+      "value": 148500.00,
+      "display": "₹1,48,500",
+      "median": 110000.00,
+      "distribution": {
+        "under_500": 0.23,
+        "500_to_2000": 0.41,
+        "2000_to_5000": 0.28,
+        "over_5000": 0.08
+      }
+    },
+    "aging_distribution": {
+      "30_to_59_days": {
+        "count": 456,
+        "amount": 6750000.00,
+        "percentage": 0.36
+      },
+      "60_to_89_days": {
+        "count": 378,
+        "amount": 5615000.00,
+        "percentage": 0.30
+      },
+      "90_plus_days": {
+        "count": 413,
+        "amount": 6135000.00,
+        "percentage": 0.33
+      }
+    }
+  },
+  "compliance_overview": {
+    "overall_compliance_score": {
+      "value": 0.94,
+      "display": "94%",
+      "previous_period": 0.91,
+      "trend": "up",
+      "target": 0.95
+    },
+    "violations_detected": {
+      "total": 3,
+      "by_type": {
+        "call_frequency": 1,
+        "verification_process": 1,
+        "documentation": 1
+      },
+      "severity": {
+        "high": 0,
+        "medium": 1,
+        "low": 2
+      }
+    },
+    "regulatory_risks": [
+      {
+        "type": "RBI_Guidelines",
+        "risk_level": "low",
+        "description": "Minor documentation gaps in 2 accounts for RBI compliance",
+        "remediation": "Update account notes with required disclosures as per RBI guidelines"
+      },
+      {
+        "type": "SARFAESI_Act",
+        "risk_level": "medium",
+        "description": "Pending notice compliance for 1 high-value account",
+        "remediation": "Complete SARFAESI notice procedures within regulatory timeline"
+      }
+    ],
+    "audit_readiness": {
+      "score": 0.89,
+      "last_audit": "2024-09-15",
+      "next_audit": "2025-03-15",
+      "preparation_status": "on_track"
+    }
+  },
+  "scoring_analytics": {
+    "aqs_summary": {
+      "average_score": 78.5,
+      "distribution": {
+        "exemplary": 0.12,
+        "strong": 0.28,
+        "meets_expectations": 0.35,
+        "needs_improvement": 0.18,
+        "fail_retrain": 0.07
+      },
+      "trend": "improving",
+      "regulatory_compliance_rate": 0.94
+    },
+    "cpps_summary": {
+      "average_score": 8.2,
+      "distribution": {
+        "likely_to_repay": 0.23,
+        "medium_likely_to_repay": 0.31,
+        "low_likely_to_repay": 0.28,
+        "high_risk": 0.14,
+        "refusal_not_pay": 0.04
+      },
+      "conversion_accuracy": 0.87
+    },
+    "scoring_correlations": {
+      "aqs_cpps_correlation": 0.42,
+      "aqs_recovery_correlation": 0.68,
+      "cpps_payment_correlation": 0.79,
+      "combined_success_rate": 0.84
+    }
+  },
+  "operational_insights": {
+    "efficiency_metrics": {
+      "calls_per_recovery": 3.2,
+      "average_recovery_time": 14.5,
+      "cost_per_rupee_recovered": 0.23
+    },
+    "agent_performance": {
+      "top_performers": ["agent_priya_sharma", "agent_rajesh_kumar"],
+      "improvement_needed": ["agent_new_hire_1"],
+      "training_recommendations": ["objection_handling", "payment_plan_negotiations"]
+    },
+    "process_optimization": {
+      "automation_opportunities": [
+        "Initial account verification",
+        "Payment processing",
+        "Follow-up scheduling"
+      ],
+      "bottlenecks": [
+        "Manual payment plan approvals taking 2.3 days average",
+        "Account research consuming 18% of agent time"
+      ]
+    },
+    "technology_insights": {
+      "dialer_efficiency": 0.78,
+      "crm_utilization": 0.92,
+      "integration_issues": []
+    }
+  },
+  "financial_impact": {
+    "revenue_recovered": {
+      "this_period": 6325000.00,
+      "previous_period": 5500000.00,
+      "improvement": 825000.00
+    },
+    "cost_analysis": {
+      "operational_cost": 1450000.00,
+      "cost_per_account": 11600.00,
+      "roi": 4.36
+    },
+    "projections": {
+      "next_period_recovery": 7000000.00,
+      "confidence": 0.84,
+      "factors": ["improved_processes", "agent_training", "technology_upgrades"]
+    }
+  }
+}
+```
+
+</ResponseExample>

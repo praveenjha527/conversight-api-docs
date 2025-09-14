@@ -1,0 +1,469 @@
+---
+title: "List Agents"
+api: "GET https://api.conversight-ai.com/v1/agents"
+description: "Get paginated list of agents with performance metrics and search capabilities"
+---
+
+## Overview
+
+Retrieve a paginated list of agents with their performance metrics, activity statistics, and use case-specific data. Supports searching, sorting, and filtering for efficient agent management.
+
+## Parameters
+
+<ParamField query="use_case" type="string" required>
+  The use case to retrieve agents for
+  <Expandable title="Use Cases">
+    - `loan_collections` - Collections team agents
+    - `pre_sales` - Sales team agents
+    - `post_sales` - Support team agents
+  </Expandable>
+</ParamField>
+
+<ParamField query="search" type="string">
+  Search agents by name, email, or ID
+  <Expandable title="Search Examples">
+    - `priya` - Matches "Priya Sharma"
+    - `@payme.in` - Matches PayMe email domain
+    - `agent_` - Matches agent ID prefix
+    - `mumbai` - Matches agents in Mumbai location
+  </Expandable>
+</ParamField>
+
+<ParamField query="sort_by" type="string" default="performance">
+  Sort order for results
+  <Expandable title="Sort Options">
+    - `performance` - By average performance score (default)
+    - `name` - Alphabetical by agent name
+    - `total_calls` - By call volume (descending)
+    - `last_activity` - By most recent activity
+  </Expandable>
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by agent status
+  <Expandable title="Status Options">
+    - `active` - Currently active agents
+    - `inactive` - Deactivated agents
+    - `all` - All agents regardless of status
+  </Expandable>
+</ParamField>
+
+<ParamField query="department" type="string">
+  Filter by department or team
+</ParamField>
+
+<ParamField query="page[size]" type="integer" default="25">
+  Number of agents per page (1-100)
+</ParamField>
+
+<ParamField query="page[cursor]" type="string">
+  Pagination cursor for next page
+</ParamField>
+
+## Response
+
+<ResponseField name="agents" type="array">
+  Array of agent objects
+  <Expandable title="Agent Object">
+    <ResponseField name="id" type="string">Unique agent identifier</ResponseField>
+    <ResponseField name="name" type="string">Agent's full name</ResponseField>
+    <ResponseField name="initials" type="string">Agent's initials for UI display</ResponseField>
+    <ResponseField name="email" type="string">Agent's email address</ResponseField>
+    <ResponseField name="status" type="string">Agent status (active/inactive)</ResponseField>
+    <ResponseField name="department" type="string">Department or team assignment</ResponseField>
+    <ResponseField name="hire_date" type="string">Date agent was hired</ResponseField>
+    <ResponseField name="performance_metrics" type="object">Performance scoring data</ResponseField>
+    <ResponseField name="activity_stats" type="object">Call volume and activity data</ResponseField>
+    <ResponseField name="use_case_metrics" type="object">Use case-specific performance data</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="page" type="object">
+  Pagination information
+  <Expandable title="Pagination Details">
+    <ResponseField name="size" type="number">Current page size</ResponseField>
+    <ResponseField name="next_cursor" type="string">Cursor for next page (null if last page)</ResponseField>
+    <ResponseField name="has_more" type="boolean">Whether more results exist</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="filters_applied" type="object">
+  Summary of applied filters and search terms
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/agents \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "use_case=loan_collections" \
+  --data-urlencode "search=priya" \
+  --data-urlencode "sort_by=performance" \
+  --data-urlencode "page[size]=25"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/agents?' + 
+  new URLSearchParams({
+    use_case: 'loan_collections',
+    search: 'priya',
+    sort_by: 'performance',
+    'page[size]': '25'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const data = await response.json();
+console.log(`Found ${data.agents.length} agents`);
+
+// Paginate through all results
+let allAgents = [...data.agents];
+let cursor = data.page.next_cursor;
+
+while (cursor) {
+  const nextPage = await fetch(
+    'https://api.conversight-ai.com/v1/agents?' + 
+    new URLSearchParams({
+      use_case: 'loan_collections',
+      'page[cursor]': cursor,
+      'page[size]': '25'
+    }), 
+    { headers: { 'Authorization': `Bearer ${process.env.API_KEY}` } }
+  );
+  
+  const nextData = await nextPage.json();
+  allAgents.push(...nextData.agents);
+  cursor = nextData.page.next_cursor;
+}
+
+console.log(`Total agents: ${allAgents.length}`);
+```
+
+```python Python
+import requests
+import os
+
+def get_all_agents(use_case, search=None):
+    agents = []
+    cursor = None
+    
+    while True:
+        params = {
+            'use_case': use_case,
+            'page[size]': 25
+        }
+        if search:
+            params['search'] = search
+        if cursor:
+            params['page[cursor]'] = cursor
+        
+        response = requests.get(
+            'https://api.conversight-ai.com/v1/agents',
+            headers={'Authorization': f'Bearer {os.environ["API_KEY"]}'},
+            params=params
+        )
+        
+        data = response.json()
+        agents.extend(data['agents'])
+        
+        cursor = data['page'].get('next_cursor')
+        if not cursor:
+            break
+    
+    return agents
+
+# Get all collections agents
+agents = get_all_agents('loan_collections', search='priya')
+print(f"Found {len(agents)} agents")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Collections Agents Response
+{
+  "agents": [
+    {
+      "id": "agent_priya_sharma",
+      "name": "Priya Sharma",
+      "initials": "PS",
+      "email": "priya.s@payme.in",
+      "status": "active",
+      "department": "collections_team_mumbai",
+      "hire_date": "2023-06-15",
+      "performance_metrics": {
+        "average_agent_score": {
+          "value": 4.2,
+          "max": 5.0,
+          "progress_percentage": 84,
+          "rank": 3,
+          "percentile": 75
+        },
+        "average_customer_score": {
+          "value": 4.8,
+          "max": 5.0,
+          "progress_percentage": 96
+        },
+        "consistency_score": 0.89
+      },
+      "activity_stats": {
+        "total_calls": 57,
+        "calls_this_week": 12,
+        "last_call_at": "2025-08-28T02:06:00Z",
+        "average_calls_per_day": 8.1,
+        "active_days": 7
+      },
+      "use_case_metrics": {
+        "recovery_rate": 0.38,
+        "promise_to_pay_rate": 0.62,
+        "compliance_score": 0.96,
+        "specializations": ["high_value_accounts", "payment_plans"]
+      }
+    },
+    {
+      "id": "agent_ankit_verma", 
+      "name": "Ankit Verma",
+      "initials": "AV",
+      "email": "ankit.v@payme.in",
+      "status": "active",
+      "department": "collections_team_mumbai",
+      "hire_date": "2022-03-10",
+      "performance_metrics": {
+        "average_agent_score": {
+          "value": 4.8,
+          "max": 5.0,
+          "progress_percentage": 96,
+          "rank": 1,
+          "percentile": 95
+        },
+        "average_customer_score": {
+          "value": 4.1,
+          "max": 5.0,
+          "progress_percentage": 82
+        },
+        "consistency_score": 0.94
+      },
+      "activity_stats": {
+        "total_calls": 89,
+        "calls_this_week": 18,
+        "last_call_at": "2025-08-28T04:22:00Z",
+        "average_calls_per_day": 12.7,
+        "active_days": 7
+      },
+      "use_case_metrics": {
+        "recovery_rate": 0.45,
+        "promise_to_pay_rate": 0.71,
+        "compliance_score": 0.98,
+        "specializations": ["difficult_accounts", "legal_compliance"]
+      }
+    }
+  ],
+  "page": {
+    "size": 25,
+    "next_cursor": "eyJhZ2VudF9pZCI6ImFnZW50XzEyMyJ9",
+    "has_more": false
+  },
+  "filters_applied": {
+    "use_case": "loan_collections",
+    "search": null,
+    "sort_by": "performance",
+    "status": "active",
+    "total_matches": 2
+  }
+}
+```
+
+```json Pre-Sales Agents Response
+{
+  "agents": [
+    {
+      "id": "agent_rajesh_kumar",
+      "name": "Rajesh Kumar", 
+      "initials": "RK",
+      "email": "rajesh.k@payme.in",
+      "status": "active",
+      "department": "sales_team_enterprise",
+      "hire_date": "2023-01-15",
+      "performance_metrics": {
+        "average_agent_score": {
+          "value": 4.6,
+          "max": 5.0,
+          "progress_percentage": 92,
+          "rank": 2,
+          "percentile": 85
+        },
+        "average_customer_score": {
+          "value": 4.4,
+          "max": 5.0,
+          "progress_percentage": 88
+        },
+        "consistency_score": 0.91
+      },
+      "activity_stats": {
+        "total_calls": 45,
+        "calls_this_week": 9,
+        "last_call_at": "2025-08-28T01:45:00Z",
+        "average_calls_per_day": 6.4,
+        "active_days": 7
+      },
+      "use_case_metrics": {
+        "conversion_rate": 0.34,
+        "qualification_accuracy": 0.87,
+        "pipeline_velocity_days": 14.2,
+        "average_deal_size": 25000,
+        "specializations": ["enterprise_accounts", "technical_sales"]
+      }
+    }
+  ],
+  "page": {
+    "size": 25,
+    "next_cursor": null,
+    "has_more": false
+  },
+  "filters_applied": {
+    "use_case": "pre_sales",
+    "search": "priya",
+    "sort_by": "performance",
+    "status": "active",
+    "total_matches": 1
+  }
+}
+```
+
+</ResponseExample>
+
+## Use Case-Specific Metrics
+
+<Tabs>
+  <Tab title="Loan Collections">
+    **Performance Metrics:**
+    - `recovery_rate` - Debt recovery success rate
+    - `promise_to_pay_rate` - Payment commitment rate
+    - `compliance_score` - Regulatory adherence score
+    - `right_party_contact_rate` - Verified debtor contact rate
+    
+    **Specializations:**
+    - `high_value_accounts` - Large balance accounts (₹5L+ outstanding)
+    - `payment_plans` - EMI restructuring and hardship programs
+    - `difficult_accounts` - Non-performing assets and legal cases
+    - `rbi_compliance` - RBI guidelines and SARFAESI Act expertise
+    - `regional_languages` - Hindi, Marathi, Tamil communication skills
+  </Tab>
+  
+  <Tab title="Pre-Sales">
+    **Performance Metrics:**
+    - `conversion_rate` - Lead to customer conversion
+    - `qualification_accuracy` - Income and eligibility verification precision
+    - `pipeline_velocity_days` - Average loan approval time
+    - `average_loan_size` - Mean loan amount (₹)
+    
+    **Specializations:**
+    - `msme_lending` - Micro, Small & Medium Enterprise loans
+    - `personal_loans` - Individual customer lending
+    - `digital_onboarding` - Online KYC and documentation
+    - `rural_markets` - Semi-urban and rural customer segments
+  </Tab>
+  
+  <Tab title="Post-Sales">
+    **Performance Metrics:**
+    - `first_call_resolution_rate` - FCR percentage
+    - `average_resolution_time` - Mean time to resolve
+    - `customer_satisfaction` - Average CSAT score
+    - `escalation_rate` - Percentage requiring escalation
+    
+    **Specializations:**
+    - `loan_servicing` - EMI modifications and account updates
+    - `payment_support` - UPI, NEFT, and digital payment assistance
+    - `grievance_handling` - Customer complaints and RBI ombudsman cases
+    - `vernacular_support` - Regional language customer service
+  </Tab>
+</Tabs>
+
+## Filtering and Search
+
+### Search Capabilities
+
+The search parameter supports:
+- **Name matching**: Partial name matches (case-insensitive)
+- **Email matching**: Full or partial email addresses
+- **ID matching**: Agent identifier patterns
+- **Department matching**: Team or department names
+
+### Advanced Filtering
+
+<CodeGroup>
+
+```bash Multiple Filters
+curl -G https://api.conversight-ai.com/v1/agents \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "use_case=loan_collections" \
+  --data-urlencode "department=collections_team_mumbai" \
+  --data-urlencode "status=active" \
+  --data-urlencode "sort_by=performance"
+```
+
+```javascript Complex Search
+// Find top performing agents in specific department
+const topPerformers = await fetch(
+  'https://api.conversight-ai.com/v1/agents?' + 
+  new URLSearchParams({
+    use_case: 'pre_sales',
+    department: 'sales_team_enterprise',
+    sort_by: 'performance',
+    'page[size]': '10'
+  }), 
+  { headers: { 'Authorization': `Bearer ${process.env.API_KEY}` } }
+);
+
+const data = await topPerformers.json();
+const topAgent = data.agents[0];
+console.log(`Top performer: ${topAgent.name} (${topAgent.performance_metrics.average_agent_score.value})`);
+```
+
+</CodeGroup>
+
+## Error Responses
+
+<ResponseExample>
+
+```json 400 - Invalid Sort Parameter
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid sort_by parameter",
+    "suggested_action": "Use one of: name, performance, total_calls, last_activity"
+  }
+}
+```
+
+```json 400 - Invalid Page Size
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "page[size] must be between 1 and 100",
+    "suggested_action": "Adjust page size to valid range"
+  }
+}
+```
+
+</ResponseExample>
+
+## Usage Notes
+
+<Note>
+  **Performance Rankings**: Agent ranks and percentiles are calculated within the specified use case and date range. Rankings update daily.
+</Note>
+
+<Tip>
+  **Efficient Pagination**: Use appropriate page sizes based on your use case - smaller pages (10-25) for UI display, larger pages (50-100) for data processing.
+</Tip>
+
+<Warning>
+  **Data Privacy**: Agent performance data visibility is controlled by user permissions. Managers see full details, while agents may only see their own data.
+</Warning>

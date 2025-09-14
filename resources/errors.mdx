@@ -1,0 +1,568 @@
+---
+title: 'Error Handling'
+description: 'Complete guide to API error codes, responses, and troubleshooting'
+---
+
+## Error Response Format
+
+All API errors follow a consistent JSON structure:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error description",
+    "use_case": "loan_collections",
+    "suggested_action": "What to do next"
+  }
+}
+```
+
+## HTTP Status Codes
+
+| Status | Meaning | When to Expect |
+|--------|---------|----------------|
+| `200` | Success | Request completed successfully |
+| `201` | Created | Resource created successfully |
+| `202` | Accepted | Request accepted for processing (webhooks) |
+| `400` | Bad Request | Invalid request parameters or payload |
+| `401` | Unauthorized | Missing or invalid API key |
+| `403` | Forbidden | Valid API key but insufficient permissions |
+| `404` | Not Found | Resource doesn't exist |
+| `409` | Conflict | Resource already exists or invalid state |
+| `429` | Too Many Requests | Rate limit exceeded |
+| `500` | Internal Server Error | Unexpected server error |
+| `502` | Bad Gateway | Temporary server issue |
+| `503` | Service Unavailable | Scheduled maintenance or overload |
+
+## Common Error Codes
+
+### Authentication Errors
+
+<AccordionGroup>
+  <Accordion title="UNAUTHORIZED">
+    **Status**: `401`
+    
+    **Cause**: Missing or invalid API key
+    
+    ```json
+    {
+      "error": {
+        "code": "UNAUTHORIZED",
+        "message": "Invalid or missing API key",
+        "suggested_action": "Check your Authorization header format: Bearer sk_live_..."
+      }
+    }
+    ```
+    
+    **Solutions**:
+    - Verify API key format: `Bearer sk_live_...` or `Bearer sk_test_...`
+    - Check for extra whitespace in the header
+    - Ensure API key hasn't been revoked or expired
+  </Accordion>
+  
+  <Accordion title="FORBIDDEN">
+    **Status**: `403`
+    
+    **Cause**: Valid API key but insufficient permissions
+    
+    ```json
+    {
+      "error": {
+        "code": "FORBIDDEN", 
+        "message": "Insufficient permissions for this resource",
+        "use_case": "loan_collections",
+        "suggested_action": "Contact admin to grant access to loan_collections use case"
+      }
+    }
+    ```
+    
+    **Solutions**:
+    - Check your account permissions in the dashboard
+    - Verify you have access to the requested use case
+    - Contact your admin to grant additional permissions
+  </Accordion>
+</AccordionGroup>
+
+### Validation Errors
+
+<AccordionGroup>
+  <Accordion title="VALIDATION_ERROR">
+    **Status**: `400`
+    
+    **Cause**: Invalid request parameters or missing required fields
+    
+    ```json
+    {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "use_case parameter is required",
+        "suggested_action": "Provide one of: loan_collections, pre_sales, post_sales"
+      }
+    }
+    ```
+    
+    **Common validation issues**:
+    - Missing required `use_case` parameter
+    - Invalid enum values (use_case, date_range, etc.)
+    - Page size outside allowed range (1-100)
+    - Invalid date formats
+  </Accordion>
+  
+  <Accordion title="INVALID_CURSOR">
+    **Status**: `400`
+    
+    **Cause**: Pagination cursor is malformed or expired
+    
+    ```json
+    {
+      "error": {
+        "code": "INVALID_CURSOR",
+        "message": "The provided cursor is invalid or expired",
+        "suggested_action": "Start pagination from the beginning without a cursor"
+      }
+    }
+    ```
+    
+    **Solutions**:
+    - Remove the `page[cursor]` parameter to start from the beginning
+    - Don't store cursors for longer than 24 hours
+    - Handle cursor expiration gracefully in your code
+  </Accordion>
+</AccordionGroup>
+
+### Rate Limiting Errors
+
+<AccordionGroup>
+  <Accordion title="RATE_LIMITED">
+    **Status**: `429`
+    
+    **Cause**: Too many requests within the time window
+    
+    ```json
+    {
+      "error": {
+        "code": "RATE_LIMITED",
+        "message": "Rate limit exceeded. Try again in 45 seconds.",
+        "retry_after": 45,
+        "limit_type": "requests_per_minute"
+      }
+    }
+    ```
+    
+    **Headers included**:
+    ```http
+    Retry-After: 45
+    X-RateLimit-Limit: 120
+    X-RateLimit-Remaining: 0
+    X-RateLimit-Reset: 1640995200
+    ```
+    
+    **Solutions**:
+    - Implement exponential backoff with the `retry_after` value
+    - Monitor rate limit headers proactively
+    - Consider upgrading to a higher tier
+    - Cache frequently accessed data
+  </Accordion>
+</AccordionGroup>
+
+### Resource Errors
+
+<AccordionGroup>
+  <Accordion title="RESOURCE_NOT_FOUND">
+    **Status**: `404`
+    
+    **Cause**: Requested resource doesn't exist
+    
+    ```json
+    {
+      "error": {
+        "code": "RESOURCE_NOT_FOUND",
+        "message": "Agent not found",
+        "suggested_action": "Check the agent_id and ensure it exists in your account"
+      }
+    }
+    ```
+    
+    **Common causes**:
+    - Invalid agent_id, user_id, or call_id
+    - Resource deleted after initial retrieval
+    - Typos in resource identifiers
+  </Accordion>
+  
+  <Accordion title="RESOURCE_CONFLICT">
+    **Status**: `409`
+    
+    **Cause**: Resource already exists or is in invalid state
+    
+    ```json
+    {
+      "error": {
+        "code": "RESOURCE_CONFLICT",
+        "message": "User with this email already exists",
+        "suggested_action": "Use PUT to update existing user or choose different email"
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Use Case-Specific Errors
+
+### Loan Collections
+
+<AccordionGroup>
+  <Accordion title="COLLECTIONS_ACCOUNT_NOT_FOUND">
+    ```json
+    {
+      "error": {
+        "code": "COLLECTIONS_ACCOUNT_NOT_FOUND",
+        "message": "Account number not found in collections system",
+        "use_case": "loan_collections",
+        "suggested_action": "Verify account number or check if account has been transferred"
+      }
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="COLLECTIONS_COMPLIANCE_VIOLATION">
+    ```json
+    {
+      "error": {
+        "code": "COLLECTIONS_COMPLIANCE_VIOLATION", 
+        "message": "Call violates regulatory requirements",
+        "use_case": "loan_collections",
+        "suggested_action": "Review compliance guidelines and agent training"
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Pre-Sales
+
+<AccordionGroup>
+  <Accordion title="PRESALES_LEAD_ALREADY_CONVERTED">
+    ```json
+    {
+      "error": {
+        "code": "PRESALES_LEAD_ALREADY_CONVERTED",
+        "message": "Lead has already been converted to customer",
+        "use_case": "pre_sales",
+        "suggested_action": "Use post-sales endpoints for converted customers"
+      }
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="PRESALES_INVALID_LEAD_STAGE">
+    ```json
+    {
+      "error": {
+        "code": "PRESALES_INVALID_LEAD_STAGE",
+        "message": "Lead stage transition not allowed",
+        "use_case": "pre_sales", 
+        "suggested_action": "Check valid stage transitions in your sales process"
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Post-Sales
+
+<AccordionGroup>
+  <Accordion title="POSTSALES_ACCOUNT_CLOSED">
+    ```json
+    {
+      "error": {
+        "code": "POSTSALES_ACCOUNT_CLOSED",
+        "message": "Customer account has been closed",
+        "use_case": "post_sales",
+        "suggested_action": "Verify account status before processing support requests"
+      }
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="POSTSALES_TICKET_ALREADY_RESOLVED">
+    ```json
+    {
+      "error": {
+        "code": "POSTSALES_TICKET_ALREADY_RESOLVED",
+        "message": "Support ticket has already been resolved",
+        "use_case": "post_sales",
+        "suggested_action": "Create new ticket for additional issues"
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Error Handling Best Practices
+
+### Retry Logic
+
+Implement exponential backoff for retryable errors:
+
+<CodeGroup>
+
+```javascript Node.js
+async function makeRequestWithRetry(url, options, maxRetries = 3) {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      
+      // Success
+      if (response.ok) {
+        return await response.json();
+      }
+      
+      // Rate limited - use retry-after header
+      if (response.status === 429) {
+        const retryAfter = response.headers.get('Retry-After') || 60;
+        await sleep(retryAfter * 1000);
+        continue;
+      }
+      
+      // Server errors - exponential backoff
+      if (response.status >= 500) {
+        const delay = Math.min(1000 * (2 ** attempt), 30000);
+        await sleep(delay);
+        continue;
+      }
+      
+      // Client errors - don't retry
+      const error = await response.json();
+      throw new Error(`API Error: ${error.error.message}`);
+      
+    } catch (error) {
+      if (attempt === maxRetries - 1) throw error;
+      
+      const delay = Math.min(1000 * (2 ** attempt), 30000);
+      await sleep(delay);
+    }
+  }
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+```
+
+```python Python
+import time
+import requests
+from typing import Optional, Dict, Any
+
+def make_request_with_retry(
+    url: str, 
+    headers: Dict[str, str], 
+    params: Optional[Dict[str, Any]] = None,
+    max_retries: int = 3
+) -> Dict[str, Any]:
+    
+    for attempt in range(max_retries):
+        try:
+            response = requests.get(url, headers=headers, params=params)
+            
+            # Success
+            if response.ok:
+                return response.json()
+            
+            # Rate limited
+            if response.status_code == 429:
+                retry_after = int(response.headers.get('Retry-After', 60))
+                time.sleep(retry_after)
+                continue
+            
+            # Server errors
+            if response.status_code >= 500:
+                delay = min(2 ** attempt, 30)
+                time.sleep(delay)
+                continue
+            
+            # Client errors - don't retry
+            error_data = response.json()
+            raise Exception(f"API Error: {error_data['error']['message']}")
+            
+        except requests.RequestException as e:
+            if attempt == max_retries - 1:
+                raise e
+            
+            delay = min(2 ** attempt, 30)
+            time.sleep(delay)
+```
+
+</CodeGroup>
+
+### Error Logging
+
+Log errors with sufficient context for debugging:
+
+<CodeGroup>
+
+```javascript Error Logging
+function logApiError(error, context) {
+  const logData = {
+    timestamp: new Date().toISOString(),
+    error_code: error.code,
+    error_message: error.message,
+    use_case: error.use_case,
+    endpoint: context.endpoint,
+    request_id: context.requestId,
+    user_id: context.userId,
+    stack_trace: error.stack
+  };
+  
+  console.error('API Error:', JSON.stringify(logData, null, 2));
+  
+  // Send to monitoring service
+  if (error.code !== 'RATE_LIMITED') {
+    monitoring.captureException(error, logData);
+  }
+}
+```
+
+```python Error Logging
+import logging
+import json
+from datetime import datetime
+
+def log_api_error(error_data, context):
+    log_entry = {
+        'timestamp': datetime.utcnow().isoformat(),
+        'error_code': error_data.get('code'),
+        'error_message': error_data.get('message'),
+        'use_case': error_data.get('use_case'),
+        'endpoint': context.get('endpoint'),
+        'request_id': context.get('request_id'),
+        'user_id': context.get('user_id')
+    }
+    
+    logging.error(f"API Error: {json.dumps(log_entry)}")
+    
+    # Send to monitoring service
+    if error_data.get('code') != 'RATE_LIMITED':
+        monitoring.capture_exception(error_data, log_entry)
+```
+
+</CodeGroup>
+
+### User-Friendly Error Messages
+
+Convert API errors to user-friendly messages:
+
+<CodeGroup>
+
+```javascript Error Translation
+function translateError(apiError) {
+  const translations = {
+    'UNAUTHORIZED': 'Please check your API credentials and try again.',
+    'RATE_LIMITED': 'Too many requests. Please wait a moment and try again.',
+    'VALIDATION_ERROR': 'Please check your input and try again.',
+    'COLLECTIONS_ACCOUNT_NOT_FOUND': 'The account number was not found. Please verify and try again.',
+    'PRESALES_LEAD_ALREADY_CONVERTED': 'This lead has already been converted to a customer.',
+    'POSTSALES_ACCOUNT_CLOSED': 'This customer account is no longer active.'
+  };
+  
+  return translations[apiError.code] || 'An unexpected error occurred. Please try again.';
+}
+
+// Usage
+try {
+  const data = await api.getDashboardMetrics('loan_collections');
+} catch (error) {
+  const friendlyMessage = translateError(error);
+  showErrorToUser(friendlyMessage);
+}
+```
+
+```python Error Translation
+def translate_error(api_error):
+    translations = {
+        'UNAUTHORIZED': 'Please check your API credentials and try again.',
+        'RATE_LIMITED': 'Too many requests. Please wait a moment and try again.',
+        'VALIDATION_ERROR': 'Please check your input and try again.',
+        'COLLECTIONS_ACCOUNT_NOT_FOUND': 'The account number was not found. Please verify and try again.',
+        'PRESALES_LEAD_ALREADY_CONVERTED': 'This lead has already been converted to a customer.',
+        'POSTSALES_ACCOUNT_CLOSED': 'This customer account is no longer active.'
+    }
+    
+    return translations.get(
+        api_error.get('code'), 
+        'An unexpected error occurred. Please try again.'
+    )
+
+# Usage
+try:
+    data = api.get_dashboard_metrics('loan_collections')
+except APIException as e:
+    friendly_message = translate_error(e.error_data)
+    show_error_to_user(friendly_message)
+```
+
+</CodeGroup>
+
+## Monitoring and Alerting
+
+### Error Rate Monitoring
+
+Track error rates to identify issues early:
+
+```javascript
+const errorRates = {
+  '4xx': 0,  // Client errors
+  '5xx': 0,  // Server errors
+  'total_requests': 0
+};
+
+function trackApiResponse(response) {
+  errorRates.total_requests++;
+  
+  if (response.status >= 400 && response.status < 500) {
+    errorRates['4xx']++;
+  } else if (response.status >= 500) {
+    errorRates['5xx']++;
+  }
+  
+  // Alert if error rate > 5%
+  const errorRate = (errorRates['4xx'] + errorRates['5xx']) / errorRates.total_requests;
+  if (errorRate > 0.05) {
+    alerting.sendAlert('High API error rate detected', { errorRate });
+  }
+}
+```
+
+### Health Checks
+
+Implement health checks to monitor API availability:
+
+```javascript
+async function healthCheck() {
+  try {
+    const response = await fetch('https://api.conversight-ai.com/v1/users/statistics', {
+      headers: { 'Authorization': `Bearer ${API_KEY}` }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Health check failed: ${response.status}`);
+    }
+    
+    return { status: 'healthy', response_time: Date.now() - start };
+  } catch (error) {
+    return { status: 'unhealthy', error: error.message };
+  }
+}
+
+// Run health checks every 5 minutes
+setInterval(healthCheck, 5 * 60 * 1000);
+```
+
+<Warning>
+  **Production Tip**: Set up monitoring and alerting for error rates, response times, and API availability. High error rates may indicate issues with your integration or temporary API problems.
+</Warning>
+
+<Tip>
+  **Debug Tip**: Include the `X-Request-ID` header value from API responses in your error logs. This helps Conversight AI support team troubleshoot issues more effectively.
+</Tip>

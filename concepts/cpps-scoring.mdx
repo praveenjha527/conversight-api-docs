@@ -1,0 +1,222 @@
+---
+title: 'CPPS - Customer Payment Propensity Score'
+description: "PayMe's proprietary 5-factor scoring system for predicting customer payment likelihood"
+---
+
+## Overview
+
+The **Customer Payment Propensity Score (CPPS)** is PayMe's proprietary scoring algorithm that predicts a customer's likelihood to make payments based on call analysis. The system uses a sophisticated 5-factor model with weighted calculations and smart adjustments.
+
+## Scoring Factors
+
+### Factor 1: Sentiment & Engagement [s1] - Weight: ×1
+
+Evaluates customer tone, cooperation level, and engagement quality during the call.
+
+| Indicator | Score | Description |
+|-----------|-------|-------------|
+| Calm, polite, cooperative tone and actively engaged | **+2** | Highly cooperative, strong willingness |
+| Polite/neutral tone with short but responsive replies | **+1** | Cooperative but passive |
+| Neutral tone, minimal but polite engagement | **0** | Neither positive nor resistant |
+| Angry, defensive, evasive answers, frequent interruptions | **-1** | Resistant, low cooperation |
+| Hostile/abusive tone or disconnects/avoids conversation | **-2** | Strong refusal / breakdown of engagement |
+
+### Factor 2: Commitment & Willingness to Pay [s2] - Weight: ×5
+
+**Most heavily weighted factor** - measures specific payment commitments and willingness.
+
+| Indicator | Score | Description |
+|-----------|-------|-------------|
+| Clear, strong commitment (amount + date + mode mentioned) | **+2** | High reliability, very willing |
+| Conditional or specific promise (e.g., "after salary", "on 5th", "once waived") | **+1** | Somewhat reliable |
+| No mention of repayment commitment | **0** | Negotiable, undecided |
+| Vague excuse (e.g., "will try", "let's see") | **-1** | Low reliability |
+| Flat refusal ("Not paying") | **-2** | Very unreliable, Non-Repayer |
+
+### Factor 3: Financial Hardship Indicators [s3] - Weight: ×4
+
+**Second highest weight** - assesses customer's financial situation and intent to resolve.
+
+| Indicator | Score | Description |
+|-----------|-------|-------------|
+| Acknowledges hardship + seeks resolution | **+2** | Positive intent |
+| Temporary hardship (salary delay, job switch) | **+1** | Recoverable payer |
+| No hardships mentioned | **0** | Negotiable |
+| Long-term hardship (job loss, chronic medical) | **-1** | High risk |
+| Denial of financial issue but refusing | **-2** | False excuse |
+
+### Factor 4: Disputes & Risk Signals [s4] - Weight: ×2
+
+Evaluates customer disputes, legal threats, and compliance risks.
+
+| Indicator | Score | Description |
+|-----------|-------|-------------|
+| No disputes, cooperative tone, smooth discussion | **+2** | Low risk, easy collection |
+| Small queries (charges, interest, timelines) but open to listening | **+1** | Negotiable, manageable resistance |
+| Neutral, minor clarifications only | **0** | No significant barrier |
+| Strong dispute, denial of liability, mentions regulator/lawyer | **-1** | High resistance, escalatory signals |
+| Abuse, threats, legal escalations, extreme hostility | **-2** | Very high risk, potential compliance issue |
+
+### Factor 5: Resolution & Conversion Signals [s5] - Weight: ×2
+
+Measures customer's readiness to convert and take action.
+
+| Indicator | Score | Description |
+|-----------|-------|-------------|
+| Asks for payment details / confirms date | **+2** | Strong conversion signal |
+| Negotiates for settlement but open | **+1** | Medium conversion |
+| Neutral / still considering | **0** | Low conversion |
+| Deflects without rejecting | **-1** | Ignoring or procrastinating |
+| Rejects all offers | **-2** | No conversion |
+
+## Calculation Method
+
+### Base Score Formula
+
+```
+BASE = 1×s1 + 5×s2 + 4×s3 + 2×s4 + 2×s5
+```
+
+**Range**: -28 to +28
+
+### Smart Adjustments (Non-Linear Rules)
+
+The system applies intelligent adjustments based on factor combinations:
+
+#### Hard Stop Rules
+- **Refusal Hard Stop**: If s2 = -2 → Category = "Refusal/not pay" (skip other calculations)
+- **Escalation Floor**: If s4 = -2 → Category ≥ "High risk" (cannot be Low/Medium/Likely)
+
+#### Limitation Rules
+- **Hardship Cap**: 
+  - If s3 = -1 (long-term hardship) → final category cannot exceed "Medium"
+  - If s3 = -2 (denial/false excuse) → final category cannot exceed "High risk"
+
+#### Synergy Bonuses
+- **Strong-willingness + no-dispute synergy**: If s2 = +2 AND s4 ≥ 0 → **+2** to BASE
+- **Positive-intent synergy**: If s3 = +2 AND s5 ≥ +1 → **+1** to BASE
+- **Strong conversion nudge**: If s5 = +2 → **+1** to BASE
+
+#### Penalties
+- **Weak-promise + dispute penalty**: If s2 = +1 AND s4 = -1 → **-1** to BASE
+- **Severe hostility penalty**: If s4 = -2 → **-2** to BASE
+
+### Final Score
+
+```
+CPPS = BASE + (all applicable adjustments)
+```
+
+## CPPS Categories
+
+The final CPPS score maps to five distinct categories:
+
+| Category | CPPS Range | Description |
+|----------|------------|-------------|
+| **Likely to repay** | ≥ +14 | High probability of payment |
+| **Medium likely to repay** | +6 to +13 | Moderate probability, good prospects |
+| **Low likely to repay** | -2 to +5 | Uncertain, requires follow-up |
+| **High risk** | -13 to -3 | Low probability, significant challenges |
+| **Refusal / not pay** | ≤ -14 | Very low probability or hard stop triggered |
+
+## Example Calculation
+
+### Scenario: Cooperative Customer with Clear Commitment
+
+**Customer Scoring:**
+- s1 = +1 (calm, engaged)
+- s2 = +2 (clear amount + date + mode)
+- s3 = +1 (temporary hardship)
+- s4 = 0 (neutral, minor clarifications)
+- s5 = +2 (asks for payment details / confirms date)
+
+**BASE Calculation:**
+```
+BASE = 1×(+1) + 5×(+2) + 4×(+1) + 2×(0) + 2×(+2)
+     = 1 + 10 + 4 + 0 + 4
+     = 19
+```
+
+**Smart Adjustments:**
+- s2 = +2 and s4 ≥ 0 → +2 (strong-willingness synergy)
+- s5 = +2 → +1 (conversion nudge)
+- No penalties apply
+
+**Final CPPS:**
+```
+CPPS = 19 + 2 + 1 = 22
+```
+
+**Result:** **Likely to repay** (score ≥ +14)
+
+## API Integration
+
+### Request Format
+
+```json
+POST /collections/cpps-analysis
+{
+  "call_id": "CALL-001-20250115",
+  "factors": {
+    "sentiment_engagement": 1,
+    "commitment_willingness": 2,
+    "financial_hardship": 1,
+    "disputes_risks": 0,
+    "resolution_conversion": 2
+  }
+}
+```
+
+### Response Format
+
+```json
+{
+  "call_id": "CALL-001-20250115",
+  "cpps": {
+    "base_score": 19,
+    "adjustments": {
+      "synergy_bonuses": 3,
+      "penalties": 0
+    },
+    "final_score": 22,
+    "category": "likely_to_repay",
+    "confidence": "high"
+  },
+  "factor_breakdown": {
+    "sentiment_engagement": {
+      "score": 1,
+      "weight": 1,
+      "contribution": 1
+    },
+    "commitment_willingness": {
+      "score": 2,
+      "weight": 5,
+      "contribution": 10
+    }
+  },
+  "recommendations": [
+    "Strong payment commitment detected",
+    "Schedule payment confirmation call",
+    "High probability of successful collection"
+  ]
+}
+```
+
+## Business Impact
+
+### Collections Strategy
+- **Likely to repay (≥14)**: Priority follow-up, payment plan setup
+- **Medium likely (6-13)**: Regular follow-up, negotiation opportunities
+- **Low likely (-2 to 5)**: Intensive engagement, hardship assessment
+- **High risk (-13 to -3)**: Escalation consideration, compliance review
+- **Refusal (≤-14)**: Legal evaluation, account review
+
+### Operational Benefits
+- **Prioritized workload** based on payment likelihood
+- **Compliance risk mitigation** through dispute and hostility detection
+- **Resource optimization** by focusing on high-probability accounts
+- **Performance tracking** of collection strategies by CPPS category
+
+<Note>
+  **PayMe Implementation**: This scoring system is specifically calibrated for PayMe's customer base and collection processes. Thresholds and adjustments are based on PayMe's historical performance data.
+</Note>

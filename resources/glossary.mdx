@@ -1,0 +1,400 @@
+---
+title: 'Glossary'
+description: 'Definitions of key terms and concepts used in the Conversight AI API'
+---
+
+## Core Concepts
+
+<AccordionGroup>
+  <Accordion title="Agent Score">
+    **Scale**: 1-5
+    
+    **Definition**: Internal performance metric evaluating agent effectiveness based on communication quality (30%), process adherence (25%), problem resolution (25%), and compliance & ethics (20%).
+    
+    **Usage**: Higher scores indicate better agent performance. Scores below 3.0 may trigger coaching alerts.
+    
+    **Example**: An agent score of 4.2 indicates above-average performance across all evaluation criteria.
+  </Accordion>
+  
+  <Accordion title="Customer Score">
+    **Scale**: 1-5
+    
+    **Definition**: Customer satisfaction and sentiment assessment derived from call analysis, measuring emotional tone (40%), engagement quality (30%), and outcome satisfaction (30%).
+    
+    **Usage**: Reflects customer experience and satisfaction levels. Used for service quality monitoring and retention analysis.
+    
+    **Example**: A customer score of 3.8 suggests positive customer experience with room for improvement.
+  </Accordion>
+  
+  <Accordion title="Use Case">
+    **Definition**: Business context that determines which specialized analytics and metrics are applied to call data.
+    
+    **Types**:
+    - `loan_collections`: Debt recovery operations
+    - `pre_sales`: Lead qualification and sales activities  
+    - `post_sales`: Customer support and retention
+    
+    **Usage**: Required parameter for most API endpoints to ensure contextually relevant analysis.
+  </Accordion>
+</AccordionGroup>
+
+## Loan Collections Terms
+
+<AccordionGroup>
+  <Accordion title="Recovery Rate">
+    **Formula**: `Recovered Amount / Total Outstanding Debt`
+    
+    **Definition**: Percentage of debt successfully collected within the analysis period.
+    
+    **Industry Benchmark**: Varies by debt age and type, typically 15-45% for consumer debt.
+    
+    **Usage**: Primary KPI for collections effectiveness. Higher rates indicate more successful recovery strategies.
+  </Accordion>
+  
+  <Accordion title="Promise-to-Pay (PTP)">
+    **Definition**: Commitment from debtor to make payment by specific date for specific amount.
+    
+    **Confidence Levels**:
+    - **High** (&gt;80%): Specific amount, definite date, good payment history
+    - **Medium** (50-80%): Partial specifics, some uncertainty
+    - **Low** (&lt;50%): Vague commitment, poor history
+    
+    **Usage**: Tracked for follow-up scheduling and conversion rate analysis.
+  </Accordion>
+  
+  <Accordion title="Compliance Score">
+    **Scale**: 0-1 (displayed as percentage)
+    
+    **Definition**: Automated assessment of regulatory adherence including FDCPA, TCPA, and state-specific requirements.
+    
+    **Calculation**: `(Total Calls - Violations) / Total Calls`
+    
+    **Usage**: Ensures regulatory compliance and risk management. Scores below 0.90 may require immediate attention.
+  </Accordion>
+  
+  <Accordion title="Right Party Contact (RPC)">
+    **Definition**: Successful contact with the actual debtor (not third party).
+    
+    **Importance**: Only RPC calls can legally discuss debt details and negotiate payment arrangements.
+    
+    **Measurement**: `Verified Debtor Contacts / Total Contact Attempts`
+  </Accordion>
+  
+  <Accordion title="First Call Resolution (FCR)">
+    **Definition**: Accounts resolved or payment arrangements made during the first interaction.
+    
+    **Benefits**: Reduces operational costs and improves customer experience.
+    
+    **Industry Average**: 20-35% for consumer collections.
+  </Accordion>
+</AccordionGroup>
+
+## Pre-Sales Terms
+
+<AccordionGroup>
+  <Accordion title="Lead Qualification Score">
+    **Scale**: 0-1
+    
+    **Definition**: AI-powered assessment of lead quality based on BANT criteria (Budget, Authority, Need, Timeline) and conversation analysis.
+    
+    **Components**:
+    - Budget confirmed/discussed
+    - Decision maker identified
+    - Clear need articulated
+    - Timeline established
+    
+    **Usage**: Prioritizes leads for sales follow-up and resource allocation.
+  </Accordion>
+  
+  <Accordion title="Conversion Probability">
+    **Scale**: 0-1
+    
+    **Definition**: Machine learning prediction of likelihood that lead will convert to paying customer.
+    
+    **Based On**: Historical conversion patterns, conversation characteristics, lead behavior, and qualification factors.
+    
+    **Confidence Levels**: High (&gt;0.7), Medium (0.4-0.7), Low (&lt;0.4)
+  </Accordion>
+  
+  <Accordion title="Sales Effectiveness">
+    **Components**:
+    - **Presentation Quality** (25%): Clarity and persuasiveness of product presentation
+    - **Objection Handling** (25%): Ability to address customer concerns
+    - **Rapport Building** (25%): Connection and trust establishment
+    - **Product Positioning** (25%): Alignment of solution to customer needs
+    
+    **Usage**: Identifies coaching opportunities and best practices.
+  </Accordion>
+  
+  <Accordion title="Pipeline Velocity">
+    **Definition**: Speed at which leads progress through sales stages.
+    
+    **Measurement**: Average time to advance from initial contact to next stage based on interaction quality.
+    
+    **Factors**: Lead engagement, qualification score, objection resolution, next steps clarity.
+  </Accordion>
+  
+  <Accordion title="BANT Criteria">
+    **Budget**: Financial capacity to purchase
+    **Authority**: Decision-making power
+    **Need**: Clear business requirement
+    **Timeline**: Urgency and purchase timeframe
+    
+    **Usage**: Framework for lead qualification and prioritization.
+  </Accordion>
+</AccordionGroup>
+
+## Post-Sales Terms
+
+<AccordionGroup>
+  <Accordion title="First Call Resolution (FCR)">
+    **Definition**: Support issues resolved completely during the initial contact without requiring follow-up calls or escalation.
+    
+    **Industry Benchmark**: 70-80% for most support organizations.
+    
+    **Benefits**: Improved customer satisfaction, reduced operational costs, better agent productivity.
+  </Accordion>
+  
+  <Accordion title="Customer Health Score">
+    **Scale**: 0-1
+    
+    **Definition**: Predictive metric combining satisfaction, usage patterns, and engagement indicators to assess account retention risk.
+    
+    **Components**:
+    - Recent satisfaction scores
+    - Product usage frequency
+    - Support interaction sentiment
+    - Payment history
+    - Feature adoption
+    
+    **Risk Levels**: Healthy (&gt;0.7), At-Risk (0.3-0.7), Critical (&lt;0.3)
+  </Accordion>
+  
+  <Accordion title="Issue Resolution Time">
+    **Definition**: Time elapsed from issue identification to complete resolution.
+    
+    **Measurements**:
+    - **Mean Time to Resolution (MTTR)**: Average resolution time
+    - **Median Time**: Middle value (less affected by outliers)
+    - **95th Percentile**: Time within which 95% of issues are resolved
+    
+    **Usage**: SLA monitoring and process optimization.
+  </Accordion>
+  
+  <Accordion title="Expertise Matching">
+    **Definition**: Measure of how well support requests are routed to agents with relevant skills and knowledge.
+    
+    **Calculation**: `Issues Routed to Qualified Agents / Total Issues`
+    
+    **Benefits**: Faster resolution, higher FCR rates, improved customer satisfaction.
+  </Accordion>
+  
+  <Accordion title="Customer Effort Score (CES)">
+    **Definition**: Measure of effort required by customer to resolve their issue.
+    
+    **Scale**: Typically 1-7 (1 = very low effort, 7 = very high effort)
+    
+    **Usage**: Lower effort scores correlate with higher satisfaction and retention.
+  </Accordion>
+</AccordionGroup>
+
+## Technical Terms
+
+<AccordionGroup>
+  <Accordion title="Cursor-Based Pagination">
+    **Definition**: Pagination method using opaque tokens (cursors) instead of page numbers to maintain consistency when data changes.
+    
+    **Benefits**: No missing or duplicate records when data is modified during pagination.
+    
+    **Usage**: All Conversight AI list endpoints use cursor-based pagination with `page[cursor]` parameter.
+  </Accordion>
+  
+  <Accordion title="Idempotency">
+    **Definition**: Property where multiple identical requests have the same effect as a single request.
+    
+    **Implementation**: Use `Idempotency-Key` header for write operations to prevent duplicate processing.
+    
+    **Usage**: Ensures safe retries for network failures or timeouts.
+  </Accordion>
+  
+  <Accordion title="Webhook Signature">
+    **Definition**: HMAC-SHA256 cryptographic signature used to verify webhook authenticity.
+    
+    **Header**: `X-Webhook-Secret`
+    
+    **Purpose**: Prevents unauthorized webhook deliveries and ensures data integrity.
+  </Accordion>
+  
+  <Accordion title="Rate Limiting">
+    **Definition**: Mechanism to control API request frequency per API key.
+    
+    **Default Limits**: 120 requests/minute (burst 240)
+    
+    **Implementation**: Token bucket algorithm with automatic refill.
+  </Accordion>
+  
+  <Accordion title="Bearer Token">
+    **Definition**: Authentication method where API key is included in Authorization header.
+    
+    **Format**: `Authorization: Bearer sk_live_...`
+    
+    **Security**: Never expose in client-side code or logs.
+  </Accordion>
+</AccordionGroup>
+
+## Analytics Terms
+
+<AccordionGroup>
+  <Accordion title="Trend Indicator">
+    **Values**: `up`, `down`, `stable`
+    
+    **Definition**: Direction of metric change compared to previous period.
+    
+    **Thresholds**:
+    - `up`: &gt;2% increase
+    - `down`: &gt;2% decrease  
+    - `stable`: -2% to +2% change
+    
+    **Note**: Only shown when statistically significant based on sample size.
+  </Accordion>
+  
+  <Accordion title="Confidence Interval">
+    **Definition**: Statistical range indicating reliability of metric calculations.
+    
+    **Usage**: Wider intervals suggest more uncertainty, typically due to small sample sizes.
+    
+    **Display**: Shown as error bars in trend charts when available.
+  </Accordion>
+  
+  <Accordion title="Benchmark">
+    **Types**:
+    - **Industry Benchmark**: Comparison to industry averages
+    - **Internal Benchmark**: Comparison to your historical performance
+    - **Peer Benchmark**: Comparison to similar organizations (when available)
+    
+    **Usage**: Provides context for performance evaluation.
+  </Accordion>
+  
+  <Accordion title="Statistical Significance">
+    **Definition**: Confidence that observed differences are not due to random chance.
+    
+    **Minimum Sample Sizes**:
+    - Individual metrics: 20 calls
+    - Trend analysis: 50 calls per period
+    - Benchmarking: 100 calls per period
+    
+    **Usage**: Ensures reliable insights and prevents misleading conclusions.
+  </Accordion>
+</AccordionGroup>
+
+## Compliance & Regulatory Terms
+
+<AccordionGroup>
+  <Accordion title="FDCPA">
+    **Full Name**: Fair Debt Collection Practices Act
+    
+    **Scope**: Federal law governing debt collection practices in the United States.
+    
+    **Key Requirements**: Prohibits abusive, deceptive, and unfair collection practices.
+    
+    **API Monitoring**: Automated detection of potential violations in collections calls.
+  </Accordion>
+  
+  <Accordion title="TCPA">
+    **Full Name**: Telephone Consumer Protection Act
+    
+    **Scope**: Federal law regulating telemarketing calls, auto-dialers, and text messages.
+    
+    **Key Requirements**: Consent requirements, call time restrictions, do-not-call compliance.
+    
+    **API Monitoring**: Tracks call frequency and timing compliance.
+  </Accordion>
+  
+  <Accordion title="PII Masking">
+    **Definition**: Automatic redaction or encryption of personally identifiable information.
+    
+    **Covered Data**: Phone numbers, account numbers, SSNs, addresses.
+    
+    **API Control**: Optional `pii_masking=true` parameter for enhanced privacy.
+  </Accordion>
+  
+  <Accordion title="Data Retention">
+    **Policy**: Call data and recordings retained according to regulatory requirements and customer settings.
+    
+    **Default**: 7 years for collections, 3 years for sales/support.
+    
+    **Deletion**: GDPR/CCPA deletion requests supported via data subject ID.
+  </Accordion>
+</AccordionGroup>
+
+## Performance Metrics
+
+<AccordionGroup>
+  <Accordion title="Response Time">
+    **Definition**: Time between API request and response completion.
+    
+    **SLA**: 95% of requests under 500ms for read operations.
+    
+    **Monitoring**: Tracked per endpoint and included in API health metrics.
+  </Accordion>
+  
+  <Accordion title="Uptime">
+    **Definition**: Percentage of time API is available and responsive.
+    
+    **SLA**: 99.9% uptime (8.77 hours downtime per year maximum).
+    
+    **Measurement**: Excludes scheduled maintenance windows.
+  </Accordion>
+  
+  <Accordion title="Data Freshness">
+    **Definition**: Age of data returned by API endpoints.
+    
+    **Typical Lag**: 15 minutes for dashboard metrics, real-time for individual records.
+    
+    **Indicator**: `data_freshness` object in responses shows last update time.
+  </Accordion>
+  
+  <Accordion title="Cache Hit Rate">
+    **Definition**: Percentage of API requests served from cache vs. database.
+    
+    **Benefit**: Higher hit rates mean faster response times.
+    
+    **TTL**: Varies by endpoint (5 minutes for metrics, 1 hour for static data).
+  </Accordion>
+</AccordionGroup>
+
+## Data Quality Terms
+
+<AccordionGroup>
+  <Accordion title="Sample Size Warning">
+    **Definition**: Alert when data sample is too small for reliable analysis.
+    
+    **Thresholds**: &lt;20 calls for individual metrics, &lt;50 for trends.
+    
+    **Display**: Warning message in API response when applicable.
+  </Accordion>
+  
+  <Accordion title="Data Completeness">
+    **Definition**: Percentage of expected data fields populated in call records.
+    
+    **Factors**: Audio quality, call duration, system integration completeness.
+    
+    **Usage**: Higher completeness enables more accurate analytics.
+  </Accordion>
+  
+  <Accordion title="Confidence Score">
+    **Definition**: AI model's confidence in its analysis or predictions.
+    
+    **Scale**: 0-1 (higher = more confident)
+    
+    **Usage**: Helps prioritize high-confidence insights and flag uncertain results.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  **Terminology Updates**: This glossary is updated regularly as new features and metrics are added to the Conversight AI platform. Check the [changelog](/resources/changelog) for recent additions.
+</Note>
+
+<Tip>
+  **Context Matters**: Many metrics have different interpretations based on use case. A 3.5 agent score in collections may indicate different performance than the same score in pre-sales due to different interaction objectives.
+</Tip>

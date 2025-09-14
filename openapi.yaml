@@ -1,0 +1,1293 @@
+openapi: 3.0.3
+info:
+  title: Conversight AI — PayMe Loan Analytics API
+  description: |
+    Transform PayMe's loan operations with AI-powered call analytics across collections, pre-sales, and post-sales use cases. Built specifically for the Indian financial services market.
+    
+    ## Base URL
+    https://api.conversight-ai.com/v1
+    
+    ## Authentication
+    All endpoints require Bearer token authentication via the `Authorization` header.
+    
+    ## Rate Limits
+    - Default: 120 requests/minute (burst 240)
+    - Enterprise tiers available with higher limits
+    
+    ## Use Cases
+    - **loan_collections**: Debt recovery and compliance monitoring with AQS/CPPS scoring
+    - **pre_sales**: Lead qualification and conversion optimization
+    - **post_sales**: Customer support and retention analytics
+    
+    ## Scoring Systems
+    - **AQS (Agent Quality Score)**: Comprehensive agent evaluation with regulatory compliance
+    - **CPPS (Customer Payment Propensity Score)**: AI-powered payment likelihood prediction
+  version: "1.0.0"
+  contact:
+    name: Conversight AI Support
+    email: support@conversight-ai.com
+    url: https://conversight-ai.com/support
+  license:
+    name: Proprietary
+    url: https://conversight-ai.com/terms
+
+servers:
+  - url: https://api.conversight-ai.com/v1
+    description: Production API
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "API key from Conversight AI dashboard. Format: `Bearer sk_live_...`"
+
+  parameters:
+    UseCase:
+      name: use_case
+      in: query
+      required: true
+      description: The use case to retrieve data for
+      schema:
+        type: string
+        enum: [loan_collections, pre_sales, post_sales]
+        example: loan_collections
+
+    DateRange:
+      name: date_range
+      in: query
+      description: Time period for analysis
+      schema:
+        type: string
+        enum: [7d, 30d, 90d]
+        default: 30d
+        example: 30d
+
+    Department:
+      name: department
+      in: query
+      description: Optional department filter
+      schema:
+        type: string
+        example: collections_team_a
+
+    PageSize:
+      name: page[size]
+      in: query
+      description: Number of items per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+        example: 25
+
+    PageCursor:
+      name: page[cursor]
+      in: query
+      description: Pagination cursor for next page
+      schema:
+        type: string
+        example: eyJvZmZzZXQiOjI1fQ==
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: use_case parameter is required
+            use_case:
+              type: string
+              example: loan_collections
+            suggested_action:
+              type: string
+              example: Provide one of loan_collections, pre_sales, post_sales
+              
+    Call:
+      type: object
+      properties:
+        call_id:
+          type: string
+          example: "CALL-001"
+        user_id:
+          type: string
+          example: "12345678"
+        agent_id:
+          type: string
+          example: "agent_priya_sharma"
+        agent_name:
+          type: string
+          example: "Priya Sharma"
+        customer_id:
+          type: string
+          example: "cust_12345"
+        customer_name:
+          type: string
+          example: "Ankit Verma"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-08-25T09:52:00Z"
+        date:
+          type: string
+          example: "25th Aug 2025, 09:52 AM"
+        duration_seconds:
+          type: number
+          example: 754
+        duration:
+          type: string
+          example: "12:34"
+        call_type:
+          type: string
+          enum: [inbound, outbound]
+          example: "inbound"
+        agent_score:
+          type: number
+          example: 4.2
+        customer_score:
+          type: number
+          example: 4.3
+        summary:
+          type: string
+          example: "Payment plan negotiated and approved"
+          
+    CallDetails:
+      type: object
+      properties:
+        call_overview:
+          type: object
+          properties:
+            call_id:
+              type: string
+              example: "CALL-001"
+            date:
+              type: string
+              example: "2025-08-28"
+            time:
+              type: string
+              example: "08:24:48 AM"
+            duration:
+              type: string
+              example: "12:34"
+            call_type:
+              type: string
+              enum: [inbound, outbound]
+              example: "outbound"
+        agent:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "agent_priya_sharma"
+            name:
+              type: string
+              example: "Priya Sharma"
+            email:
+              type: string
+              example: "priya.s@payme.in"
+        customer:
+          type: object
+          properties:
+            name:
+              type: string
+              example: "Ankit Verma"
+            email:
+              type: string
+              example: "ankit.v@payme.in"
+            phone:
+              type: string
+              example: "+1-555-0707"
+        user_id:
+          type: string
+          example: "12345678"
+        performance_analysis:
+          type: object
+          properties:
+            agent_score:
+              type: number
+              example: 4.2
+            customer_score:
+              type: number
+              example: 4.8
+            agent_rating_description:
+              type: string
+              example: "Performance rating based on conversation quality"
+            customer_rating_description:
+              type: string
+              example: "Customer satisfaction and engagement level"
+        conversation_summary:
+          type: object
+          properties:
+            key_discussion_points:
+              type: array
+              items:
+                type: string
+              example: ["Customer account review and outstanding balance discussion", "Payment arrangement options presented and explained"]
+            customer_concerns:
+              type: array
+              items:
+                type: string
+              example: ["Temporary financial hardship due to medical expenses", "Requested lower monthly installment"]
+            resolution:
+              type: string
+              example: "3-month reduced payment plan approved with extension of term"
+            follow_up_actions:
+              type: array
+              items:
+                type: string
+              example: ["Send payment confirmation email", "Schedule follow-up call in 30 days"]
+        recording:
+          type: object
+          properties:
+            url:
+              type: string
+              example: "https://api.conversight-ai.com/v1/calls/CALL-001/recording"
+            duration:
+              type: string
+              example: "12:34"
+            transcript_url:
+              type: string
+              example: "https://api.conversight-ai.com/v1/calls/CALL-001/transcript"
+        comments:
+          type: array
+          items:
+            type: object
+            properties:
+              user:
+                type: string
+                example: "Jack Daniel"
+              text:
+                type: string
+                example: "I made this comment a little bit longer than the original."
+              timestamp:
+                type: string
+                example: "1 hr ago"
+                
+    CallList:
+      type: object
+      properties:
+        metrics:
+          type: object
+          properties:
+            average_agent_score:
+              type: number
+              example: 4.3
+            average_customer_score:
+              type: number
+              example: 3.4
+            total_calls:
+              type: number
+              example: 54
+            average_duration:
+              type: string
+              example: "12:43"
+        calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/Call'
+        pagination:
+          type: object
+          properties:
+            next_cursor:
+              type: string
+              example: "eyJvZmZzZXQiOjIwfQ=="
+            total_count:
+              type: number
+              example: 143
+              
+    RecordingMetadata:
+      type: object
+      properties:
+        recording:
+          type: object
+          properties:
+            call_id:
+              type: string
+              example: "CALL-001"
+            duration_seconds:
+              type: number
+              example: 485
+            duration:
+              type: string
+              example: "08:05"
+            file_size:
+              type: number
+              example: 7680000
+            format:
+              type: string
+              example: "mp3"
+            url:
+              type: string
+              example: "https://api.conversight-ai.com/v1/calls/CALL-001/recording"
+            created_at:
+              type: string
+              format: date-time
+              example: "2025-08-28T08:24:48Z"
+            transcript_available:
+              type: boolean
+              example: true
+              
+    CallFilterRequest:
+      type: object
+      properties:
+        customer_score:
+          type: object
+          properties:
+            min:
+              type: number
+              example: 2.5
+            max:
+              type: number
+              example: 3
+        agent_score:
+          type: object
+          properties:
+            min:
+              type: number
+              example: 3
+            max:
+              type: number
+              example: 5
+        call_type:
+          type: array
+          items:
+            type: string
+            enum: [inbound, outbound]
+          example: ["inbound", "outbound"]
+        duration:
+          type: object
+          properties:
+            min:
+              type: number
+              example: 300
+            max:
+              type: number
+              example: 900
+        date_range:
+          type: object
+          properties:
+            start:
+              type: string
+              format: date-time
+              example: "2025-08-01T00:00:00Z"
+            end:
+              type: string
+              format: date-time
+              example: "2025-08-31T23:59:59Z"
+        agents:
+          type: object
+          properties:
+            agent_ids:
+              type: array
+              items:
+                type: string
+              example: ["agent_priya_sharma", "agent_ankit_verma"]
+        customers:
+          type: object
+          properties:
+            customer_ids:
+              type: array
+              items:
+                type: string
+              example: ["cust_12345", "cust_67890"]
+        outcome:
+          type: array
+          items:
+            type: string
+          example: ["payment_plan", "full_payment"]
+        pagination:
+          type: object
+          properties:
+            page_size:
+              type: number
+              default: 10
+              example: 10
+            cursor:
+              type: string
+              example: "eyJvZmZzZXQiOjEwfQ=="
+
+    MetricValue:
+      type: object
+      properties:
+        value:
+          type: number
+          example: 4.5
+        previous_period:
+          type: number
+          example: 4.3
+        change_percent:
+          type: number
+          example: 4.7
+        trend:
+          type: string
+          enum: [up, down, stable]
+          example: up
+
+    DashboardMetrics:
+      type: object
+      required: [use_case, period, metrics]
+      properties:
+        use_case:
+          type: string
+          enum: [loan_collections, pre_sales, post_sales]
+          example: loan_collections
+        period:
+          type: string
+          example: 30d
+        department:
+          type: string
+          example: collections_team_a
+        metrics:
+          type: object
+          properties:
+            total_calls:
+              allOf:
+                - $ref: '#/components/schemas/MetricValue'
+            average_agent_score:
+              allOf:
+                - $ref: '#/components/schemas/MetricValue'
+                - type: object
+                  properties:
+                    max_value:
+                      type: number
+                      example: 5.0
+            average_customer_score:
+              allOf:
+                - $ref: '#/components/schemas/MetricValue'
+                - type: object
+                  properties:
+                    max_value:
+                      type: number
+                      example: 5.0
+            average_call_duration:
+              allOf:
+                - $ref: '#/components/schemas/MetricValue'
+                - type: object
+                  properties:
+                    value_seconds:
+                      type: number
+                      example: 743
+                    previous_period_seconds:
+                      type: number
+                      example: 708
+                    display:
+                      type: string
+                      example: "12:23"
+        use_case_specific_metrics:
+          type: object
+          description: Metrics specific to the selected use case
+        data_freshness:
+          type: object
+          properties:
+            last_updated:
+              type: string
+              format: date-time
+              example: "2025-01-15T10:30:00Z"
+            data_lag_minutes:
+              type: number
+              example: 15
+
+    Agent:
+      type: object
+      properties:
+        id:
+          type: string
+          example: agent_rajesh_kumar
+        name:
+          type: string
+          example: Rajesh Kumar
+        initials:
+          type: string
+          example: ED
+        email:
+          type: string
+          format: email
+          example: rajesh.k@payme.in
+        performance_metrics:
+          type: object
+          properties:
+            average_agent_score:
+              type: object
+              properties:
+                value:
+                  type: number
+                  example: 4.2
+                max:
+                  type: number
+                  example: 5.0
+                progress_percentage:
+                  type: number
+                  example: 84
+        activity_stats:
+          type: object
+          properties:
+            total_calls:
+              type: number
+              example: 57
+            last_call_at:
+              type: string
+              format: date-time
+              example: "2025-08-28T02:06:00Z"
+
+    PaginationInfo:
+      type: object
+      properties:
+        size:
+          type: number
+          example: 25
+        next_cursor:
+          type: string
+          nullable: true
+          example: eyJvZmZzZXQiOjI1fQ==
+        has_more:
+          type: boolean
+          example: true
+
+    WebhookPayload:
+      type: object
+      required: [event_type, use_case, call_data]
+      properties:
+        event_type:
+          type: string
+          enum: [call_processed]
+          example: call_processed
+        use_case:
+          type: string
+          enum: [loan_collections, pre_sales, post_sales]
+          example: loan_collections
+        timestamp:
+          type: string
+          format: date-time
+          example: "2025-01-15T10:12:34Z"
+        call_data:
+          type: object
+          required: [call_id, user_id, agent_id]
+          properties:
+            call_id:
+              type: string
+              example: COLL-001-20250115
+            user_id:
+              type: string
+              example: "12345678"
+            agent_id:
+              type: string
+              example: agent_priya_sharma
+            customer_phone:
+              type: string
+              example: "+91-9876543210"
+            call_type:
+              type: string
+              enum: [inbound, outbound]
+              example: outbound
+            start_time:
+              type: string
+              format: date-time
+              example: "2025-01-15T10:00:00Z"
+            end_time:
+              type: string
+              format: date-time
+              example: "2025-01-15T10:12:34Z"
+            duration_seconds:
+              type: number
+              example: 754
+            agent_score:
+              type: number
+              minimum: 1
+              maximum: 5
+              example: 4.2
+            customer_score:
+              type: number
+              minimum: 1
+              maximum: 5
+              example: 3.8
+            audio_file:
+              type: object
+              properties:
+                s3_bucket:
+                  type: string
+                  example: conversight-audio-files
+                s3_key:
+                  type: string
+                  example: collections/2025/01/15/COLL-001-20250115.wav
+            use_case_metadata:
+              type: object
+              description: Use case-specific data fields
+
+paths:
+  /agents/aqs-evaluation:
+    post:
+      summary: Evaluate Agent Quality Score (AQS)
+      description: Calculate comprehensive AQS score based on regulatory compliance, quality audit, and efficiency metrics
+      tags: [Collections, Agents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id, agent_id, regulatory_governance, quality_audit, efficiency_metrics]
+              properties:
+                call_id:
+                  type: string
+                  example: "CALL-001-20250115"
+                agent_id:
+                  type: string
+                  example: "agent_priya_sharma"
+                regulatory_governance:
+                  type: object
+                  properties:
+                    no_abusive_language:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    no_misrepresentation:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    no_third_party_disclosure:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    no_pii_asked:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    mandatory_disclosures:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                quality_audit:
+                  type: object
+                  properties:
+                    opening_rpc:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 4
+                    communication_quality:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    objection_handling:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    script_adherence:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    closing_quality:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                efficiency_metrics:
+                  type: object
+                  properties:
+                    ptp_conversion:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    negotiation_ability:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 4
+                    resolution_effectiveness:
+                      type: integer
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+      responses:
+        '200':
+          description: AQS evaluation completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  call_id:
+                    type: string
+                    example: "CALL-001-20250115"
+                  agent_id:
+                    type: string
+                    example: "agent_priya_sharma"
+                  aqs:
+                    type: object
+                    properties:
+                      final_score:
+                        type: number
+                        example: 99.98
+                      grade:
+                        type: string
+                        enum: [exemplary, strong, meets_expectations, needs_improvement, fail_retrain]
+                        example: "exemplary"
+                      component_scores:
+                        type: object
+                        properties:
+                          regulatory_governance:
+                            type: number
+                            example: 35.00
+                          quality_audit:
+                            type: number
+                            example: 24.38
+                          efficiency:
+                            type: number
+                            example: 37.60
+                      adjustments:
+                        type: object
+                        properties:
+                          bonuses:
+                            type: number
+                            example: 3
+                          penalties:
+                            type: number
+                            example: 0
+                          gates_applied:
+                            type: array
+                            items:
+                              type: string
+                            example: []
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Maintain excellent regulatory compliance", "Continue strong PTP conversion performance"]
+                  improvement_areas:
+                    type: array
+                    items:
+                      type: string
+                    example: []
+
+  /collections/cpps-analysis:
+    post:
+      summary: Analyze Customer Payment Propensity Score (CPPS)
+      description: Calculate CPPS based on 5-factor customer behavior analysis
+      tags: [Collections]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [call_id, factors]
+              properties:
+                call_id:
+                  type: string
+                  example: "CALL-001-20250115"
+                factors:
+                  type: object
+                  required: [sentiment_engagement, commitment_willingness, financial_hardship, disputes_risks, resolution_conversion]
+                  properties:
+                    sentiment_engagement:
+                      type: integer
+                      minimum: -2
+                      maximum: 2
+                      example: 1
+                    commitment_willingness:
+                      type: integer
+                      minimum: -2
+                      maximum: 2
+                      example: 2
+                    financial_hardship:
+                      type: integer
+                      minimum: -2
+                      maximum: 2
+                      example: 1
+                    disputes_risks:
+                      type: integer
+                      minimum: -2
+                      maximum: 2
+                      example: 0
+                    resolution_conversion:
+                      type: integer
+                      minimum: -2
+                      maximum: 2
+                      example: 2
+      responses:
+        '200':
+          description: CPPS analysis completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  call_id:
+                    type: string
+                    example: "CALL-001-20250115"
+                  cpps:
+                    type: object
+                    properties:
+                      base_score:
+                        type: number
+                        example: 19
+                      adjustments:
+                        type: object
+                        properties:
+                          synergy_bonuses:
+                            type: number
+                            example: 3
+                          penalties:
+                            type: number
+                            example: 0
+                      final_score:
+                        type: number
+                        example: 22
+                      category:
+                        type: string
+                        enum: [likely_to_repay, medium_likely_to_repay, low_likely_to_repay, high_risk, refusal_not_pay]
+                        example: "likely_to_repay"
+                      confidence:
+                        type: string
+                        enum: [high, medium, low]
+                        example: "high"
+                  factor_breakdown:
+                    type: object
+                    properties:
+                      sentiment_engagement:
+                        type: object
+                        properties:
+                          score:
+                            type: number
+                            example: 1
+                          weight:
+                            type: number
+                            example: 1
+                          contribution:
+                            type: number
+                            example: 1
+                      commitment_willingness:
+                        type: object
+                        properties:
+                          score:
+                            type: number
+                            example: 2
+                          weight:
+                            type: number
+                            example: 5
+                          contribution:
+                            type: number
+                            example: 10
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Strong payment commitment detected", "Schedule payment confirmation call", "High probability of successful collection"]
+
+  /dashboard/metrics:
+    get:
+      summary: Get Dashboard Metrics
+      description: Retrieve KPI cards and performance metrics for a specific use case
+      tags: [Dashboard]
+      parameters:
+        - $ref: '#/components/parameters/UseCase'
+        - $ref: '#/components/parameters/DateRange'
+        - $ref: '#/components/parameters/Department'
+      responses:
+        '200':
+          description: Dashboard metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardMetrics'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized - invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /dashboard/trends:
+    get:
+      summary: Get Performance Trends
+      description: Retrieve trend data for dashboard charts and graphs
+      tags: [Dashboard]
+      parameters:
+        - $ref: '#/components/parameters/UseCase'
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+        - name: metric
+          in: query
+          schema:
+            type: string
+            enum: [agent_score, customer_score, success_rate]
+      responses:
+        '200':
+          description: Trend data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  use_case:
+                    type: string
+                  period:
+                    type: string
+                  chart_data:
+                    type: object
+                    properties:
+                      labels:
+                        type: array
+                        items:
+                          type: string
+                      datasets:
+                        type: array
+                        items:
+                          type: object
+
+  /agents:
+    get:
+      summary: List Agents
+      description: Get paginated list of agents with performance metrics
+      tags: [Agents]
+      parameters:
+        - $ref: '#/components/parameters/UseCase'
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [name, performance, total_calls]
+            default: performance
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PageCursor'
+      responses:
+        '200':
+          description: Agents list retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agents:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Agent'
+                  page:
+                    $ref: '#/components/schemas/PaginationInfo'
+
+  /agents/{agent_id}:
+    get:
+      summary: Get Agent Details
+      description: Retrieve detailed information about a specific agent
+      tags: [Agents]
+      parameters:
+        - name: agent_id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: agent_rajesh_kumar
+      responses:
+        '200':
+          description: Agent details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  agent:
+                    $ref: '#/components/schemas/Agent'
+
+  /webhooks/call-data:
+    post:
+      summary: Receive Call Data
+      description: Webhook endpoint for receiving processed call data
+      tags: [Webhooks]
+      parameters:
+        - name: X-Webhook-Secret
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Webhook signature for verification
+        - name: X-Use-Case
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: [loan_collections, pre_sales, post_sales]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookPayload'
+      responses:
+        '202':
+          description: Call data accepted for processing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Call queued for processing
+                  call_id:
+                    type: string
+                    example: COLL-001-20250115
+
+  /calls:
+    get:
+      summary: List Calls
+      description: Retrieve a paginated list of calls with filtering and sorting options
+      tags: [Calls]
+      parameters:
+        - name: agent_id
+          in: query
+          schema:
+            type: string
+          description: Filter calls by specific agent
+        - name: customer_id
+          in: query
+          schema:
+            type: string
+          description: Filter calls by specific customer
+        - name: call_id
+          in: query
+          schema:
+            type: string
+          description: Filter by specific call ID
+        - name: date_range
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, custom]
+            default: 30d
+          description: Time period for calls
+        - name: date_start
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Start date for custom range (ISO-8601)
+        - name: date_end
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: End date for custom range (ISO-8601)
+        - name: call_type
+          in: query
+          schema:
+            type: string
+            enum: [inbound, outbound]
+          description: Filter by call type
+        - name: min_agent_score
+          in: query
+          schema:
+            type: number
+          description: Minimum agent performance score
+        - name: max_agent_score
+          in: query
+          schema:
+            type: number
+          description: Maximum agent performance score
+        - name: min_customer_score
+          in: query
+          schema:
+            type: number
+          description: Minimum customer experience score
+        - name: max_customer_score
+          in: query
+          schema:
+            type: number
+          description: Maximum customer experience score
+        - name: min_duration
+          in: query
+          schema:
+            type: number
+          description: Minimum call duration (in seconds)
+        - name: max_duration
+          in: query
+          schema:
+            type: number
+          description: Maximum call duration (in seconds)
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [date, duration, agent_score, customer_score]
+            default: date
+          description: Field to sort results by
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          description: Sort direction
+        - $ref: '#/components/parameters/PageSize'
+        - $ref: '#/components/parameters/PageCursor'
+      responses:
+        '200':
+          description: Call list retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallList'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /calls/{call_id}:
+    get:
+      summary: Get Call Details
+      description: Retrieve detailed information about a specific call
+      tags: [Calls]
+      parameters:
+        - name: call_id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: CALL-001
+      responses:
+        '200':
+          description: Call details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallDetails'
+        '404':
+          description: Call not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /calls/{call_id}/recording:
+    get:
+      summary: Get Call Recording
+      description: Retrieve the audio recording for a specific call
+      tags: [Calls]
+      parameters:
+        - name: call_id
+          in: path
+          required: true
+          schema:
+            type: string
+            example: CALL-001
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [mp3, wav, json]
+            default: mp3
+          description: Audio format for the recording
+      responses:
+        '200':
+          description: Recording retrieved successfully
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordingMetadata'
+        '404':
+          description: Recording not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /calls/filter:
+    post:
+      summary: Filter Calls
+      description: Apply advanced filtering criteria to search for specific calls
+      tags: [Calls]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CallFilterRequest'
+      responses:
+        '200':
+          description: Filtered calls retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallList'
+        '400':
+          description: Invalid filter parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+tags:
+  - name: Dashboard
+    description: Dashboard metrics and KPIs
+  - name: Agents
+    description: Agent management and performance
+  - name: Users
+    description: User management operations
+  - name: Collections
+    description: Loan collections analytics
+  - name: Pre-Sales
+    description: Pre-sales and lead qualification
+  - name: Post-Sales
+    description: Post-sales support analytics
+  - name: Analytics
+    description: Cross-use-case analytics and insights
+  - name: Calls
+    description: Call recordings, details, and filtering
+  - name: Webhooks
+    description: Webhook endpoints for real-time data
+  - name: Authentication
+    description: Authentication and authorization

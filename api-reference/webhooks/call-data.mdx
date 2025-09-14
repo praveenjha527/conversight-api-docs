@@ -1,0 +1,678 @@
+---
+title: "Webhook: Call Data"
+api: "POST https://your-domain.com/webhooks/conversight"
+description: "Receive processed call data in real-time via webhooks"
+---
+
+## Overview
+
+Conversight AI sends processed call data to your configured webhook endpoint when analysis is complete. This typically occurs 3-7 minutes after call completion, depending on call length and complexity.
+
+<Info>
+  **Webhook Direction**: This endpoint is implemented by **your application**, not called by you. Conversight AI sends POST requests to your webhook URL.
+</Info>
+
+## Webhook Configuration
+
+Configure your webhook endpoint in the Conversight AI dashboard under **Settings** → **Webhooks**.
+
+### Required Headers
+
+<ParamField header="X-Webhook-Secret" type="string" required>
+  HMAC-SHA256 signature for payload verification
+</ParamField>
+
+<ParamField header="X-Use-Case" type="string" required>
+  The use case this call data relates to
+  - `loan_collections`
+  - `pre_sales` 
+  - `post_sales`
+</ParamField>
+
+<ParamField header="Content-Type" type="string" required>
+  Always `application/json`
+</ParamField>
+
+### Payload Structure
+
+<ParamField body="event_type" type="string" required>
+  Always `call_processed` for call completion events
+</ParamField>
+
+<ParamField body="use_case" type="string" required>
+  The use case this call belongs to
+</ParamField>
+
+<ParamField body="timestamp" type="string" required>
+  ISO-8601 timestamp when the event was generated
+</ParamField>
+
+<ParamField body="call_data" type="object" required>
+  Complete call information and analysis results
+  
+  <Expandable title="Call Data Fields">
+    <ParamField body="call_data.call_id" type="string" required>
+      Unique identifier for this call
+    </ParamField>
+    
+    <ParamField body="call_data.user_id" type="string" required>
+      Customer or account identifier
+    </ParamField>
+    
+    <ParamField body="call_data.agent_id" type="string" required>
+      Agent who handled the call
+    </ParamField>
+    
+    <ParamField body="call_data.customer_phone" type="string">
+      Customer phone number (masked if PII protection enabled)
+    </ParamField>
+    
+    <ParamField body="call_data.call_type" type="string">
+      Call direction: `inbound` or `outbound`
+    </ParamField>
+    
+    <ParamField body="call_data.start_time" type="string" required>
+      Call start time in ISO-8601 format
+    </ParamField>
+    
+    <ParamField body="call_data.end_time" type="string" required>
+      Call end time in ISO-8601 format
+    </ParamField>
+    
+    <ParamField body="call_data.duration_seconds" type="number" required>
+      Call duration in seconds
+    </ParamField>
+    
+    <ParamField body="call_data.agent_score" type="number">
+      Agent performance score (1-5 scale)
+    </ParamField>
+    
+    <ParamField body="call_data.customer_score" type="number">
+      Customer satisfaction score (1-5 scale)
+    </ParamField>
+    
+    <ParamField body="call_data.audio_file" type="object">
+      Audio file location information
+      
+      <Expandable title="Audio File Fields">
+        <ParamField body="call_data.audio_file.s3_bucket" type="string">
+          S3 bucket containing the audio file
+        </ParamField>
+        <ParamField body="call_data.audio_file.s3_key" type="string">
+          S3 key path to the audio file
+        </ParamField>
+      </Expandable>
+    </ParamField>
+    
+    <ParamField body="call_data.use_case_metadata" type="object">
+      Use case-specific analysis results and metadata
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Use Case-Specific Metadata
+
+<Tabs>
+  <Tab title="Loan Collections">
+    ```json
+    {
+      "use_case_metadata": {
+        "account_number": "ACC-789012",
+        "outstanding_balance": 2450.00,
+        "days_past_due": 45,
+        "promise_to_pay": {
+          "committed": true,
+          "amount": 37500.00,
+          "date": "2025-01-20",
+          "confidence": "high"
+        },
+        "compliance_check": {
+          "violations_detected": 0,
+          "compliance_score": 0.95,
+          "regulatory_flags": []
+        },
+        "recovery_outcome": {
+          "payment_collected": 0.00,
+          "payment_scheduled": 500.00,
+          "account_status": "active"
+        },
+        "debtor_profile": {
+          "communication_preference": "phone",
+          "payment_history": "irregular",
+          "risk_score": 0.65
+        }
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Pre-Sales">
+    ```json
+    {
+      "use_case_metadata": {
+        "lead_id": "LEAD-456789",
+        "qualification_score": 0.78,
+        "conversion_probability": 0.65,
+        "product_interest": ["analytics_platform", "compliance_monitoring"],
+        "budget_range": {
+          "min": 10000,
+          "max": 50000,
+          "currency": "INR"
+        },
+        "decision_timeline": "Q1_2025",
+        "decision_makers": ["CTO", "CFO"],
+        "objections_raised": ["price_concern", "integration_complexity"],
+        "pain_points": ["manual_processes", "compliance_costs"],
+        "next_steps": [
+          "Schedule technical demo",
+          "Prepare ROI analysis", 
+          "Connect with technical team"
+        ],
+        "competitor_mentions": ["competitor_a", "competitor_b"]
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Post-Sales">
+    ```json
+    {
+      "use_case_metadata": {
+        "ticket_id": "TICKET-123456",
+        "issue_category": "technical_support",
+        "issue_subcategory": "api_integration",
+        "severity": "medium",
+        "resolution_status": "resolved",
+        "first_call_resolution": true,
+        "customer_satisfaction": 4.5,
+        "resolution_time_minutes": 18,
+        "knowledge_base_articles": ["KB-001", "KB-045"],
+        "escalation_required": false,
+        "follow_up_needed": false,
+        "customer_health_impact": {
+          "health_score_change": 0.05,
+          "retention_risk": "low"
+        },
+        "agent_expertise_match": 0.85
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Implementation Examples
+
+<CodeGroup>
+
+```javascript Node.js + Express
+const express = require('express');
+const crypto = require('crypto');
+const app = express();
+
+app.use(express.json());
+
+const WEBHOOK_SECRET = process.env.CONVERSIGHT_WEBHOOK_SECRET;
+
+function verifyWebhookSignature(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(payload, 'utf8')
+    .digest('hex');
+  
+  return crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSignature, 'hex')
+  );
+}
+
+app.post('/webhooks/conversight', async (req, res) => {
+  const signature = req.headers['x-webhook-secret'];
+  const useCase = req.headers['x-use-case'];
+  const payload = JSON.stringify(req.body);
+  
+  // Verify signature
+  if (!verifyWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
+    console.error('Invalid webhook signature');
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  
+  // Respond immediately (within 5 seconds)
+  res.status(202).json({ 
+    status: 'received',
+    call_id: req.body.call_data?.call_id 
+  });
+  
+  // Process asynchronously
+  try {
+    await processCallData(req.body, useCase);
+  } catch (error) {
+    console.error('Failed to process webhook:', error);
+    // Implement retry logic or dead letter queue
+  }
+});
+
+async function processCallData(webhookData, useCase) {
+  const { event_type, call_data } = webhookData;
+  
+  console.log(`Processing ${useCase} call: ${call_data.call_id}`);
+  
+  // Store call data
+  await saveCallToDatabase(call_data);
+  
+  // Update analytics dashboards
+  await updateAnalyticsDashboard(call_data, useCase);
+  
+  // Handle use case-specific logic
+  switch (useCase) {
+    case 'loan_collections':
+      await handleCollectionsCall(call_data);
+      break;
+    case 'pre_sales':
+      await handlePreSalesCall(call_data);
+      break;
+    case 'post_sales':
+      await handlePostSalesCall(call_data);
+      break;
+  }
+  
+  // Send notifications if needed
+  if (call_data.agent_score < 3.0) {
+    await sendLowPerformanceAlert(call_data);
+  }
+}
+
+async function handleCollectionsCall(callData) {
+  const { use_case_metadata } = callData;
+  
+  // Update account status
+  if (use_case_metadata.promise_to_pay?.committed) {
+    await scheduleFollowUp(
+      callData.user_id,
+      use_case_metadata.promise_to_pay.date
+    );
+  }
+  
+  // Check compliance violations
+  if (use_case_metadata.compliance_check.violations_detected > 0) {
+    await flagComplianceIssue(callData);
+  }
+}
+
+app.listen(3000, () => {
+  console.log('Webhook server running on port 3000');
+});
+```
+
+```python Python + Flask
+from flask import Flask, request, jsonify
+import hashlib
+import hmac
+import json
+import asyncio
+import os
+from datetime import datetime
+
+app = Flask(__name__)
+
+WEBHOOK_SECRET = os.environ['CONVERSIGHT_WEBHOOK_SECRET']
+
+def verify_webhook_signature(payload: str, signature: str, secret: str) -> bool:
+    expected_signature = hmac.new(
+        secret.encode('utf-8'),
+        payload.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
+    
+    return hmac.compare_digest(signature, expected_signature)
+
+@app.route('/webhooks/conversight', methods=['POST'])
+def webhook_handler():
+    signature = request.headers.get('X-Webhook-Secret')
+    use_case = request.headers.get('X-Use-Case')
+    payload = request.get_data(as_text=True)
+    
+    # Verify signature
+    if not verify_webhook_signature(payload, signature, WEBHOOK_SECRET):
+        app.logger.error('Invalid webhook signature')
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    webhook_data = request.get_json()
+    call_id = webhook_data.get('call_data', {}).get('call_id')
+    
+    # Respond immediately
+    response = jsonify({
+        'status': 'received',
+        'call_id': call_id
+    })
+    
+    # Process asynchronously (use Celery in production)
+    try:
+        process_call_data.delay(webhook_data, use_case)
+    except Exception as e:
+        app.logger.error(f'Failed to queue processing: {e}')
+    
+    return response, 202
+
+def process_call_data(webhook_data, use_case):
+    """Process webhook data asynchronously"""
+    call_data = webhook_data.get('call_data', {})
+    call_id = call_data.get('call_id')
+    
+    print(f"Processing {use_case} call: {call_id}")
+    
+    try:
+        # Store call data
+        save_call_to_database(call_data)
+        
+        # Update analytics
+        update_analytics_dashboard(call_data, use_case)
+        
+        # Handle use case-specific logic
+        if use_case == 'loan_collections':
+            handle_collections_call(call_data)
+        elif use_case == 'pre_sales':
+            handle_pre_sales_call(call_data)
+        elif use_case == 'post_sales':
+            handle_post_sales_call(call_data)
+        
+        # Send alerts if needed
+        if call_data.get('agent_score', 5) < 3.0:
+            send_low_performance_alert(call_data)
+            
+    except Exception as e:
+        print(f'Failed to process call data: {e}')
+        # Implement retry logic
+
+def handle_collections_call(call_data):
+    """Handle collections-specific processing"""
+    metadata = call_data.get('use_case_metadata', {})
+    
+    # Schedule follow-up for promise to pay
+    promise = metadata.get('promise_to_pay', {})
+    if promise.get('committed'):
+        schedule_follow_up(
+            call_data['user_id'],
+            promise.get('date')
+        )
+    
+    # Flag compliance issues
+    compliance = metadata.get('compliance_check', {})
+    if compliance.get('violations_detected', 0) > 0:
+        flag_compliance_issue(call_data)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=3000)
+```
+
+```php PHP
+<?php
+// webhook.php
+
+$webhook_secret = $_ENV['CONVERSIGHT_WEBHOOK_SECRET'];
+
+function verify_webhook_signature($payload, $signature, $secret) {
+    $expected_signature = hash_hmac('sha256', $payload, $secret);
+    return hash_equals($signature, $expected_signature);
+}
+
+function process_call_data($webhook_data, $use_case) {
+    $call_data = $webhook_data['call_data'] ?? [];
+    $call_id = $call_data['call_id'] ?? 'unknown';
+    
+    error_log("Processing {$use_case} call: {$call_id}");
+    
+    try {
+        // Store call data
+        save_call_to_database($call_data);
+        
+        // Update analytics
+        update_analytics_dashboard($call_data, $use_case);
+        
+        // Handle use case-specific logic
+        switch ($use_case) {
+            case 'loan_collections':
+                handle_collections_call($call_data);
+                break;
+            case 'pre_sales':
+                handle_pre_sales_call($call_data);
+                break;
+            case 'post_sales':
+                handle_post_sales_call($call_data);
+                break;
+        }
+        
+        // Send alerts if needed
+        if (isset($call_data['agent_score']) && $call_data['agent_score'] < 3.0) {
+            send_low_performance_alert($call_data);
+        }
+        
+    } catch (Exception $e) {
+        error_log("Failed to process call data: " . $e->getMessage());
+    }
+}
+
+function handle_collections_call($call_data) {
+    $metadata = $call_data['use_case_metadata'] ?? [];
+    
+    // Schedule follow-up for promise to pay
+    $promise = $metadata['promise_to_pay'] ?? [];
+    if ($promise['committed'] ?? false) {
+        schedule_follow_up(
+            $call_data['user_id'],
+            $promise['date'] ?? null
+        );
+    }
+    
+    // Flag compliance issues
+    $compliance = $metadata['compliance_check'] ?? [];
+    if (($compliance['violations_detected'] ?? 0) > 0) {
+        flag_compliance_issue($call_data);
+    }
+}
+
+// Main webhook handler
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $signature = $_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? '';
+    $use_case = $_SERVER['HTTP_X_USE_CASE'] ?? '';
+    $payload = file_get_contents('php://input');
+    
+    // Verify signature
+    if (!verify_webhook_signature($payload, $signature, $webhook_secret)) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Unauthorized']);
+        exit;
+    }
+    
+    $webhook_data = json_decode($payload, true);
+    $call_id = $webhook_data['call_data']['call_id'] ?? null;
+    
+    // Respond immediately
+    http_response_code(202);
+    header('Content-Type: application/json');
+    echo json_encode([
+        'status' => 'received',
+        'call_id' => $call_id
+    ]);
+    
+    // Process asynchronously
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    
+    process_call_data($webhook_data, $use_case);
+}
+?>
+```
+
+</CodeGroup>
+
+## Response Requirements
+
+Your webhook endpoint must respond with a `2xx` status code within **5 seconds** to acknowledge receipt.
+
+### Success Response
+
+```json
+{
+  "status": "received",
+  "call_id": "COLL-001-20250115"
+}
+```
+
+### Error Response
+
+Return appropriate HTTP status codes for different error conditions:
+
+```json 400 - Bad Request
+{
+  "error": "Invalid payload format"
+}
+```
+
+```json 401 - Unauthorized  
+{
+  "error": "Invalid signature"
+}
+```
+
+```json 500 - Internal Server Error
+{
+  "error": "Processing failed"
+}
+```
+
+## Retry Policy
+
+Conversight AI automatically retries failed webhook deliveries:
+
+| Attempt | Delay | Total Elapsed |
+|---------|-------|---------------|
+| 1 | Immediate | 0s |
+| 2 | 1 second | 1s |
+| 3 | 2 seconds | 3s |
+| 4 | 4 seconds | 7s |
+| 5 | 8 seconds | 15s |
+| 6 | 16 seconds | 31s |
+
+**Retry Triggers:**
+- HTTP 5xx status codes
+- Network timeouts
+- Connection failures
+- Response time > 5 seconds
+
+**No Retry:**
+- HTTP 4xx status codes (client errors)
+- Invalid signature responses
+- Malformed responses
+
+## Security Best Practices
+
+<AccordionGroup>
+  <Accordion title="Signature Verification">
+    Always verify the `X-Webhook-Secret` header using HMAC-SHA256:
+    ```javascript
+    const expectedSignature = crypto
+      .createHmac('sha256', secret)
+      .update(payload, 'utf8')
+      .digest('hex');
+    ```
+  </Accordion>
+  
+  <Accordion title="HTTPS Only">
+    - Configure webhook URLs with HTTPS only
+    - Use valid SSL certificates
+    - Implement proper certificate validation
+  </Accordion>
+  
+  <Accordion title="IP Allowlisting">
+    Restrict webhook access to Conversight AI's IP ranges:
+    - `52.86.124.0/24`
+    - `54.239.98.0/24`
+  </Accordion>
+  
+  <Accordion title="Idempotency">
+    Handle duplicate webhook deliveries gracefully:
+    ```javascript
+    // Check if call_id already processed
+    if (await isCallProcessed(call_id)) {
+      return res.status(200).json({ status: 'already_processed' });
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Testing Your Webhook
+
+### Local Development with ngrok
+
+<Steps>
+  <Step title="Start your webhook server">
+    ```bash
+    node webhook-server.js
+    ```
+  </Step>
+  <Step title="Create public tunnel">
+    ```bash
+    ngrok http 3000
+    ```
+  </Step>
+  <Step title="Configure webhook URL">
+    Use the ngrok HTTPS URL in your Conversight AI dashboard
+  </Step>
+  <Step title="Test with sample payload">
+    Send test webhooks from the dashboard or use the test payload below
+  </Step>
+</Steps>
+
+### Test Payload
+
+```json
+{
+  "event_type": "call_processed",
+  "use_case": "loan_collections",
+  "timestamp": "2025-01-15T10:12:34Z",
+  "call_data": {
+    "call_id": "TEST-001-20250115",
+    "user_id": "test_user_12345",
+    "agent_id": "agent_test",
+    "customer_phone": "+15551234567",
+    "call_type": "outbound",
+    "start_time": "2025-01-15T10:00:00Z",
+    "end_time": "2025-01-15T10:12:34Z",
+    "duration_seconds": 754,
+    "agent_score": 4.2,
+    "customer_score": 3.8,
+    "audio_file": {
+      "s3_bucket": "test-audio-files",
+      "s3_key": "test/TEST-001-20250115.wav"
+    },
+    "use_case_metadata": {
+      "account_number": "TEST-ACCOUNT-001",
+      "outstanding_balance": 1000.00,
+      "promise_to_pay": {
+        "committed": true,
+        "amount": 250.00,
+        "date": "2025-01-20",
+        "confidence": "medium"
+      },
+      "compliance_check": {
+        "violations_detected": 0,
+        "compliance_score": 0.95,
+        "regulatory_flags": []
+      }
+    }
+  }
+}
+```
+
+<Warning>
+  **Production Checklist**:
+  - ✅ Signature verification implemented
+  - ✅ HTTPS endpoint with valid SSL
+  - ✅ Response within 5 seconds
+  - ✅ Proper error handling
+  - ✅ Idempotency protection
+  - ✅ Async processing for heavy operations
+  - ✅ Monitoring and alerting
+  - ✅ Dead letter queue for failures
+</Warning>

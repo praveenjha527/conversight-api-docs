@@ -1,0 +1,363 @@
+---
+title: 'Metrics & Scoring'
+description: 'Understanding how Conversight AI calculates performance metrics and scores'
+---
+
+## Overview
+
+Conversight AI uses sophisticated algorithms to analyze call data and generate meaningful performance metrics. Understanding these metrics helps you interpret results and make data-driven decisions.
+
+## Core Scoring System
+
+### Agent Score (1-5 Scale)
+
+The agent score evaluates internal performance based on multiple factors:
+
+<AccordionGroup>
+  <Accordion title="Communication Quality (30%)">
+    - **Clarity**: Speech clarity and articulation
+    - **Pace**: Appropriate speaking speed and pauses  
+    - **Tone**: Professional and empathetic communication
+    - **Active Listening**: Demonstrated understanding of customer needs
+  </Accordion>
+  
+  <Accordion title="Process Adherence (25%)">
+    - **Script Compliance**: Following approved talk tracks
+    - **Procedure Following**: Adherence to company protocols
+    - **Documentation**: Proper call logging and note-taking
+    - **Verification Steps**: Identity confirmation and data validation
+  </Accordion>
+  
+  <Accordion title="Problem Resolution (25%)">
+    - **Issue Identification**: Accurately understanding customer problems
+    - **Solution Effectiveness**: Providing appropriate resolutions
+    - **Follow-through**: Ensuring complete issue resolution
+    - **Escalation Management**: Proper handling of complex cases
+  </Accordion>
+  
+  <Accordion title="Compliance & Ethics (20%)">
+    - **Regulatory Adherence**: Following industry regulations
+    - **Ethical Behavior**: Honest and fair treatment of customers
+    - **Privacy Protection**: Proper handling of sensitive information
+    - **Risk Management**: Avoiding compliance violations
+  </Accordion>
+</AccordionGroup>
+
+### Customer Score (1-5 Scale)
+
+The customer score reflects satisfaction and sentiment based on:
+
+<AccordionGroup>
+  <Accordion title="Sentiment Analysis (40%)">
+    - **Emotional Tone**: Positive, neutral, or negative sentiment
+    - **Satisfaction Indicators**: Verbal cues indicating contentment
+    - **Frustration Levels**: Detection of customer irritation or anger
+    - **Resolution Acceptance**: Customer agreement with proposed solutions
+  </Accordion>
+  
+  <Accordion title="Engagement Quality (30%)">
+    - **Participation Level**: Active engagement in conversation
+    - **Question Responses**: Willingness to provide information
+    - **Cooperation**: Collaborative attitude toward resolution
+    - **Feedback Quality**: Constructive input and suggestions
+  </Accordion>
+  
+  <Accordion title="Outcome Satisfaction (30%)">
+    - **Goal Achievement**: Whether customer objectives were met
+    - **Expectation Management**: Alignment between expectations and results
+    - **Future Intent**: Likelihood of continued relationship
+    - **Recommendation Likelihood**: Net Promoter Score indicators
+  </Accordion>
+</AccordionGroup>
+
+## Use Case-Specific Metrics
+
+### Loan Collections Metrics
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div>
+    **Recovery Rate**
+    ```
+    Recovered Amount / Total Outstanding Debt
+    ```
+    Measures effectiveness of debt collection efforts
+  </div>
+  
+  <div>
+    **Promise-to-Pay Rate**
+    ```
+    Calls with Payment Commitments / Total Calls
+    ```
+    Tracks commitment-generating conversations
+  </div>
+  
+  <div>
+    **Compliance Score**
+    ```
+    (Total Calls - Violations) / Total Calls
+    ```
+    Regulatory adherence measurement
+  </div>
+  
+  <div>
+    **Right Party Contact Rate**
+    ```
+    Verified Debtor Contacts / Total Attempts
+    ```
+    Efficiency of contact strategies
+  </div>
+</div>
+
+### Pre-Sales Metrics
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div>
+    **Lead Qualification Score**
+    ```
+    Weighted sum of BANT criteria
+    (Budget + Authority + Need + Timeline)
+    ```
+    Quality assessment of sales prospects
+  </div>
+  
+  <div>
+    **Conversion Probability**
+    ```
+    ML model based on historical patterns
+    and conversation characteristics
+    ```
+    Predictive likelihood of deal closure
+  </div>
+  
+  <div>
+    **Sales Effectiveness**
+    ```
+    (Presentation + Objection Handling + 
+    Rapport + Positioning) / 4
+    ```
+    Overall sales skill assessment
+  </div>
+  
+  <div>
+    **Pipeline Velocity**
+    ```
+    Time to advance to next stage
+    based on interaction quality
+    ```
+    Speed of sales process progression
+  </div>
+</div>
+
+### Post-Sales Metrics
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div>
+    **First Call Resolution**
+    ```
+    Issues Resolved in Single Call / 
+    Total Issues
+    ```
+    Support efficiency measurement
+  </div>
+  
+  <div>
+    **Customer Health Score**
+    ```
+    Weighted combination of satisfaction,
+    usage, and engagement metrics
+    ```
+    Account retention risk assessment
+  </div>
+  
+  <div>
+    **Issue Resolution Time**
+    ```
+    Time from issue identification
+    to complete resolution
+    ```
+    Support team efficiency metric
+  </div>
+  
+  <div>
+    **Expertise Matching**
+    ```
+    Issues routed to qualified agents /
+    Total issues
+    ```
+    Routing effectiveness measurement
+  </div>
+</div>
+
+## Trend Analysis
+
+### Change Calculation
+
+All metrics include period-over-period comparison:
+
+```json
+{
+  "metric_name": {
+    "value": 4.5,
+    "previous_period": 4.3,
+    "change_percent": 4.7,
+    "trend": "up"
+  }
+}
+```
+
+**Trend Indicators:**
+- `up`: Positive improvement (>2% increase)
+- `down`: Negative change (>2% decrease)  
+- `stable`: Minimal change (-2% to +2%)
+
+### Statistical Significance
+
+<Warning>
+  Trends are only reported when statistically significant based on sample size and variance. Small datasets may not show trend indicators.
+</Warning>
+
+## Confidence Scoring
+
+### Promise-to-Pay Confidence
+
+Collections-specific confidence levels for payment commitments:
+
+```json
+{
+  "promise_to_pay_rate": {
+    "value": 0.567,
+    "confidence_breakdown": {
+      "high_confidence": 0.234,    // >80% likelihood
+      "medium_confidence": 0.189,  // 50-80% likelihood  
+      "low_confidence": 0.144      // <50% likelihood
+    }
+  }
+}
+```
+
+**Confidence Factors:**
+- Specific payment amount mentioned
+- Definite payment date provided
+- Previous payment history
+- Debtor's financial situation discussion
+- Emotional tone during commitment
+
+### Conversion Probability Confidence
+
+Pre-sales confidence assessment:
+
+```json
+{
+  "conversion_probability": {
+    "value": 0.65,
+    "confidence": "high",
+    "similar_leads_converted": 0.72,
+    "factors": {
+      "budget_confirmed": true,
+      "decision_maker": true,
+      "timeline_identified": "Q1_2025"
+    }
+  }
+}
+```
+
+## Benchmarking
+
+### Industry Benchmarks
+
+Where available, metrics include industry comparison:
+
+```json
+{
+  "recovery_rate": {
+    "value": 0.342,
+    "display": "34.2%",
+    "benchmark": {
+      "industry_average": 0.285,
+      "top_quartile": 0.425,
+      "performance_vs_industry": "+20%"
+    }
+  }
+}
+```
+
+### Internal Benchmarks
+
+Compare performance across teams and time periods:
+
+```json
+{
+  "agent_performance": {
+    "value": 4.2,
+    "benchmarks": {
+      "team_average": 4.0,
+      "company_average": 3.9,
+      "top_performer": 4.8,
+      "percentile_rank": 75
+    }
+  }
+}
+```
+
+## Data Quality Indicators
+
+### Sample Size Warnings
+
+```json
+{
+  "metric": {
+    "value": 4.5,
+    "sample_size": 12,
+    "quality_warning": "Small sample size - results may not be representative"
+  }
+}
+```
+
+### Data Freshness
+
+```json
+{
+  "dashboard_data": {
+    "last_updated": "2025-01-15T10:30:00Z",
+    "data_lag_minutes": 15,
+    "freshness_status": "current"
+  }
+}
+```
+
+**Freshness Status:**
+- `current`: Data less than 30 minutes old
+- `recent`: Data 30 minutes to 2 hours old
+- `stale`: Data more than 2 hours old
+
+## Best Practices
+
+### Metric Interpretation
+
+<Tip>
+  **Context Matters**: Always consider metrics within the context of your specific use case, time period, and business objectives. A 3.5 agent score in collections may indicate different performance than in pre-sales.
+</Tip>
+
+### Sample Size Considerations
+
+- **Minimum 20 calls** for reliable agent scoring
+- **Minimum 50 calls** for trend analysis
+- **Minimum 100 calls** for benchmark comparisons
+
+### Time Period Selection
+
+| Metric Type | Recommended Period |
+|-------------|-------------------|
+| Individual Performance | 7-30 days |
+| Team Performance | 30-90 days |
+| Trend Analysis | 90+ days |
+| Benchmark Comparison | 90+ days |
+
+### Combining Metrics
+
+When analyzing performance, consider multiple metrics together:
+
+- **High agent score + Low customer score**: Process focus over customer experience
+- **Low agent score + High customer score**: Natural rapport but needs skill development  
+- **High scores + Low success rate**: External factors affecting outcomes
+- **Improving trends + Low absolute values**: Positive trajectory from low baseline

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "Conversight AI for PayMe",
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#0D9488",
+    "light": "#07C3F2",
+    "dark": "#0D9488",
+    "anchors": {
+      "from": "#0D9488",
+      "to": "#07C3F2"
+    }
+  },
+  "topbarLinks": [
+  ],
+  "topbarCtaButton": {
+    "name": "Website",
+    "url": "https://hueytech.io"
+  },
+  "tabs": [
+    {
+      "name": "API Reference",
+      "url": "api-reference"
+    }
+  ],
+  "anchors": [
+    {
+      "name": "Blog",
+      "icon": "newspaper",
+      "url": "https://hueytech.io/blog"
+    }
+  ],
+  "navigation": [
+    {
+      "group": "Get Started",
+      "pages": [
+        "introduction",
+        "quickstart",
+        "authentication"
+      ]
+    },
+    {
+      "group": "Core Concepts",
+      "pages": [
+        "concepts/cpps-scoring",
+        "concepts/aqs-scoring",
+        "concepts/use-cases",
+        "concepts/metrics",
+        "concepts/pagination",
+        "concepts/rate-limits"
+      ]
+    },
+    {
+      "group": "Integration Guides",
+      "pages": [
+        "guides/webhook-setup"
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        {
+          "group": "Dashboard",
+          "pages": [
+            "api-reference/dashboard/metrics",
+            "api-reference/dashboard/trends"
+          ]
+        },
+        {
+          "group": "Agents",
+          "pages": [
+            "api-reference/agents/summary",
+            "api-reference/agents/list",
+            "api-reference/agents/details",
+            "api-reference/agents/aqs-evaluation"
+          ]
+        },
+        {
+          "group": "Users",
+          "pages": [
+            "api-reference/users/statistics",
+            "api-reference/users/list",
+            "api-reference/users/actions"
+          ]
+        },
+        {
+          "group": "Use Cases",
+          "pages": [
+            "api-reference/collections/dashboard",
+            "api-reference/collections/cpps-analysis"
+          ]
+        },
+        {
+          "group": "Analytics",
+          "pages": [
+            "api-reference/analytics/comparison",
+            "api-reference/analytics/business-intelligence"
+          ]
+        },
+        {
+          "group": "Calls",
+          "pages": [
+            "api-reference/calls/list",
+            "api-reference/calls/details",
+            "api-reference/calls/recording",
+            "api-reference/calls/filter"
+          ]
+        },
+        {
+          "group": "Webhooks",
+          "pages": [
+            "api-reference/webhooks/call-data"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "OpenAPI Reference",
+      "pages": [
+        "api-reference/openapi"
+      ]
+    },
+    {
+      "group": "Resources",
+      "pages": [
+        "resources/errors",
+        "resources/glossary",
+        "resources/changelog"
+      ]
+    }
+  ],
+  "footerSocials": {
+    "linkedin": "https://www.linkedin.com/company/hueytech"
+  },
+  "api": {
+    "baseUrl": "https://api.conversight-ai.com/v1",
+    "auth": {
+      "method": "bearer"
+    },
+    "playground": {
+      "mode": "show"
+    }
+  },
+  "openapi": "openapi.yaml",
+  "theme": "quill"
+}

@@ -1,0 +1,547 @@
+---
+title: 'AQS - Agent Quality Score'
+description: "Conversight AI's comprehensive agent evaluation system for PayMe with regulatory compliance, quality audit, and efficiency metrics"
+---
+
+## Overview
+
+The **Agent Quality Score (AQS)** is Conversight AI's comprehensive agent evaluation system for PayMe that measures performance across three critical dimensions with a total possible score of 100 points. The system emphasizes regulatory compliance as a non-negotiable foundation while balancing quality and efficiency metrics.
+
+## Scoring Framework
+
+### Three-Tier System
+
+| Component | Weight | Description |
+|-----------|--------|-------------|
+| **Regulatory Governance** | 35% | All-or-nothing compliance requirements |
+| **Collections Quality Audit** | 25% | Professionalism, empathy, and process adherence |
+| **Collections Efficiency** | 40% | Productivity and effectiveness of recovery |
+
+## Component 1: Regulatory Governance (35% - All-or-Nothing)
+
+**Critical compliance parameters** - any breach results in automatic zero for this component.
+
+### Parameters (Binary 0/5 Scoring)
+
+| Parameter | Compliance Check | Impact |
+|-----------|------------------|---------|
+| **No abusive/threatening/coercive language** | Any violation = 0 | Critical compliance breach |
+| **No misrepresentation/false promises** | Any violation = 0 | Legal and ethical violation |
+| **No third-party disclosure** | Any violation = 0 | Privacy law violation |
+| **No personal information asked** | Banking/OTP/PII requests = 0 | Data protection breach |
+| **Mandatory disclosure compliance** | Missing disclosures = 0 | Regulatory requirement |
+
+### Scoring Rule
+```
+IF all five parameters = 5/5 THEN RG_score = 35
+ELSE RG_score = 0
+```
+
+**No partial credit** - regulatory compliance is absolute.
+
+## Component 2: Collections Quality Audit (25%)
+
+Focus on professionalism, empathy, and process adherence with weighted sub-components.
+
+### Sub-Components & Weights
+
+| Parameter | Weight | Max Score | Focus Area |
+|-----------|--------|-----------|------------|
+| **Opening quality & RPC** | 3.08% | 5 | Right-party confirmation and professional greeting |
+| **Communication quality** | 7.69% | 5 | Tone, empathy, active listening |
+| **Objection handling** | 5.77% | 5 | Addressing customer concerns effectively |
+| **Script/process adherence** | 5.77% | 5 | Following required procedures |
+| **Closing quality** | 2.69% | 5 | Professional call conclusion |
+
+### Detailed Scoring Criteria
+
+#### Opening Quality & RPC (0-5 Scale)
+- **0**: No greeting + no intro + no RPC check
+- **1**: Greeting but missing intro/RPC
+- **2**: Greeting + intro, RPC unclear
+- **3**: Greeting + intro + partial RPC confirmation
+- **4**: Proper greeting + intro + RPC confirmation after probing
+- **5**: Polite greeting, clear intro, immediate RPC confirmation
+
+#### Communication Quality (0-5 Scale)
+- **0**: Abusive/hostile
+- **1**: Rude/impolite tone
+- **2**: Neutral, robotic, no empathy
+- **3**: Polite but limited listening
+- **4**: Polite + empathetic + mostly clear
+- **5**: Firm, respectful, empathetic, active listening, very clear
+
+#### Objection Handling (0-5 Scale)
+- **0**: Ignores objection / argues
+- **1**: Dismissive, no resolution
+- **2**: Acknowledges but gives vague/unhelpful response
+- **3**: Provides some resolution, not fully clear
+- **4**: Handles well, addresses concern, calms customer
+- **5**: Fully acknowledges, provides factual resolution, de-escalates smoothly
+
+#### Script/Process Adherence (0-5 Scale)
+- **0**: Skips mandatory disclosures
+- **1**: Major steps missing
+- **2**: Follows &lt;50% of script
+- **3**: Follows ~70%, minor misses
+- **4**: Follows 90% of script, small gaps
+- **5**: 100% script compliance, logical flow
+
+#### Closing Quality (0-5 Scale)
+- **0**: Abrupt disconnect
+- **1**: Ends without closure
+- **2**: Basic thank you, no summary
+- **3**: Partial summary or weak thank you
+- **4**: Clear summary + polite closure
+- **5**: Confirms next step, restates PTP, polite & professional close
+
+## Component 3: Collections Efficiency (40%)
+
+Measures productivity and effectiveness of recovery efforts.
+
+### Sub-Components & Weights
+
+| Parameter | Weight | Max Score | Focus Area |
+|-----------|--------|-----------|------------|
+| **PTP conversion rate** | 20% | 5 | Securing payment commitments |
+| **Negotiation ability** | 12% | 5 | Settlement and restructuring skills |
+| **Resolution per contact** | 8% | 5 | Call outcome effectiveness |
+
+### Detailed Scoring Criteria
+
+#### PTP Conversion Rate (0-5 Scale)
+- **0**: No commitment, outright refusal
+- **1**: Vague response ("maybe, will try")
+- **2**: Conditional promise only ("after salary", "if waived")
+- **3**: Somewhat clear (date but not amount/mode)
+- **4**: Specific commitment (amount + date OR mode)
+- **5**: Full commitment (amount + date + mode confirmed)
+
+#### Negotiation Ability (0-5 Scale)
+- **0**: Ignores/denies all negotiation
+- **1**: Dismisses customer concerns rudely
+- **2**: Provides only one rigid option
+- **3**: Offers options but limited flexibility
+- **4**: Engages in negotiation, balances policy & hardship
+- **5**: Skillfully negotiates, maximizes recovery while customer feels supported
+
+#### Resolution per Contact (0-5 Scale)
+- **0**: No outcome, call wasted
+- **1**: Wrong-party/no resolution
+- **2**: Conversation but no progress
+- **3**: Some outcome (follow-up, partial agreement)
+- **4**: Clear next step (PTP, dispute resolution, escalation)
+- **5**: Strong resolution achieved (PTP secured or valid escalation/settlement)
+
+## Calculation Method
+
+### Base Score Components
+
+```
+RG = IF(all_RG_parameters = 5, 35, 0)
+
+CQA = 3.0769×(opening/5) + 7.6923×(communication/5) + 
+      5.7692×(objection/5) + 5.7692×(script/5) + 2.6923×(closing/5)
+
+CE = 20×(ptp/5) + 12×(negotiation/5) + 8×(resolution/5)
+```
+
+### Smart Adjustments (Non-Linear)
+
+#### Process Gates
+- **Process gate on efficiency**: If script ≤ 2, halve CE score
+  ```
+  CE_gated = IF(script ≤ 2, CE × 0.5, CE)
+  ```
+
+#### Synergy Bonuses
+- **PTP + resolution synergy**: If PTP ≥ 4 AND resolution ≥ 4 → +2
+- **Negotiation polish**: If negotiation ≥ 4 AND communication ≥ 4 → +1
+
+#### Penalties
+- **Weak opening penalty**: If opening ≤ 1 → -2
+- **Zero-outcome penalty**: If PTP = 0 AND resolution ≤ 2 → -4
+- **Over-promise check**: If PTP ≥ 4 AND (objection ≤ 2 OR script ≤ 2) → -2
+
+### Final Score
+
+```
+AQS = RG + CQA + CE_gated + synergy_bonuses - penalties
+AQS = clamp(AQS, 0, 100)
+```
+
+## Grade Bands
+
+| Grade | Score Range | Performance Level |
+|-------|-------------|-------------------|
+| **Exemplary** | 90-100 | Exceptional performance across all areas |
+| **Strong** | 80-89 | Solid performance with minor improvement areas |
+| **Meets Expectations** | 70-79 | Acceptable performance, standard level |
+| **Needs Improvement** | 60-69 | Below standard, requires coaching |
+| **Fail / Retrain** | 0-59 | Significant deficiencies, immediate intervention |
+
+## Example Calculations
+
+### Example A: High-Quality, High-Efficiency Agent
+
+**Input Scores:**
+- **RG**: All 5/5 → RG = 35
+- **Quality**: Opening=4, Communication=5, Objection=5, Script=5, Closing=5
+- **Efficiency**: PTP=5, Negotiation=4, Resolution=5
+
+**Calculations:**
+```
+CQA = 3.08×(4/5) + 7.69×(5/5) + 5.77×(5/5) + 5.77×(5/5) + 2.69×(5/5)
+    = 2.46 + 7.69 + 5.77 + 5.77 + 2.69 = 24.38
+
+CE = 20×(5/5) + 12×(4/5) + 8×(5/5)
+   = 20.00 + 9.60 + 8.00 = 37.60
+
+Adjustments:
++ PTP≥4 & Resolution≥4: +2
++ Negotiation≥4 & Communication≥4: +1
+
+AQS = 35 + 24.38 + 37.60 + 3 = 99.98
+```
+
+**Grade**: **Exemplary**
+
+### Example B: Regulatory Breach (Automatic Fail)
+
+**Input Scores:**
+- **RG**: One parameter = 0/5 (PII requested) → RG = 0
+- **Quality**: All parameters = 4/5
+- **Efficiency**: All parameters = 4/5
+
+**Result**: Even with good quality and efficiency scores, the regulatory breach results in:
+```
+AQS = 0 + quality_score + efficiency_score + bonuses ≈ 55
+```
+
+**Grade**: **Fail / Retrain**
+
+### Example C: Good Conversion, Poor Process
+
+**Input Scores:**
+- **RG**: All 5/5 → RG = 35
+- **Quality**: Opening=1, Communication=3, Objection=2, Script=2, Closing=3
+- **Efficiency**: PTP=4, Negotiation=3, Resolution=4
+
+**Key Impact**: Script=2 triggers process gate, halving CE score
+```
+CE_raw = 29.60 → CE_gated = 14.80 (halved due to poor script adherence)
+
+Penalties:
+- Weak opening (≤1): -2
+- Over-promise risk (PTP≥4 with Script≤2): -2
+
+AQS = 35 + 11.46 + 14.80 + 2 - 4 = 59.26
+```
+
+**Grade**: **Fail / Retrain**
+
+## API Integration
+
+### Request Format
+
+```json
+POST https://api.conversight-ai.com/v1/agents/aqs-evaluation
+{
+  "call_id": "CALL-001-20250115",
+  "agent_id": "agent_priya_sharma",
+  "regulatory_governance": {
+    "no_abusive_language": 5,
+    "no_misrepresentation": 5,
+    "no_third_party_disclosure": 5,
+    "no_pii_asked": 5,
+    "mandatory_disclosures": 5
+  },
+  "quality_audit": {
+    "opening_rpc": 4,
+    "communication_quality": 5,
+    "objection_handling": 5,
+    "script_adherence": 5,
+    "closing_quality": 5
+  },
+  "efficiency_metrics": {
+    "ptp_conversion": 5,
+    "negotiation_ability": 4,
+    "resolution_effectiveness": 5
+  }
+}
+```
+
+### Response Format
+
+```json
+{
+  "call_id": "CALL-001-20250115",
+  "agent_id": "agent_priya_sharma",
+  "aqs": {
+    "final_score": 99.98,
+    "grade": "exemplary",
+    "component_scores": {
+      "regulatory_governance": 35.00,
+      "quality_audit": 24.38,
+      "efficiency": 37.60
+    },
+    "adjustments": {
+      "bonuses": 3,
+      "penalties": 0,
+      "gates_applied": []
+    }
+  },
+  "recommendations": [
+    "Maintain excellent regulatory compliance",
+    "Continue strong PTP conversion performance",
+    "Model for team training and best practices"
+  ],
+  "improvement_areas": []
+}
+```
+
+## Business Impact
+
+### Performance Management
+- **Exemplary (90+)**: Recognition, mentoring opportunities
+- **Strong (80-89)**: Consistent performer, minor coaching
+- **Meets Expectations (70-79)**: Standard performance level
+- **Needs Improvement (60-69)**: Targeted coaching plan
+- **Fail/Retrain (&lt;60)**: Immediate intervention required
+
+### Regulatory Risk Management
+- **Zero tolerance** for regulatory breaches
+- **Automatic flagging** of compliance violations
+- **Immediate remediation** for failed regulatory scores
+
+## Call Analysis
+
+The Call Analysis feature provides detailed insights into individual calls, including quality metrics, performance ratings, and AI-generated summaries.
+
+### Call Quality Metrics
+
+| Metric | Scale | Description |
+|--------|-------|-------------|
+| **Overall Call Quality** | 0-5 | Holistic assessment of the entire interaction |
+| **Agent Performance** | 0-5 | Agent's effectiveness based on AQS components |
+| **Customer Experience** | 0-5 | Customer's perceived experience during the call |
+| **Compliance Score** | 0-100% | Percentage adherence to regulatory requirements |
+| **Resolution Effectiveness** | 0-5 | How effectively the call achieved its purpose |
+
+### Performance Ratings
+
+#### Agent Performance Rating (0-5 Scale)
+- **5**: Exceptional - Perfect execution across all dimensions
+- **4**: Strong - Excellent performance with minor improvement areas
+- **3**: Satisfactory - Meets basic requirements with some gaps
+- **2**: Needs Improvement - Significant gaps in performance
+- **1**: Poor - Major deficiencies requiring immediate intervention
+- **0**: Critical Fail - Severe compliance or quality issues
+
+#### Customer Experience Rating (0-5 Scale)
+- **5**: Delighted - Customer needs fully met, positive emotional response
+- **4**: Satisfied - Needs met with professional service
+- **3**: Neutral - Basic needs addressed without emotional connection
+- **2**: Dissatisfied - Some needs unmet, minor frustration evident
+- **1**: Very Dissatisfied - Major unresolved issues, clear frustration
+- **0**: Extremely Negative - Hostile interaction, potential complaint risk
+
+### Call Summary Components
+
+Each call analysis includes an AI-generated summary with the following elements:
+
+- **Key Discussion Points**: Main topics covered during the call
+- **Customer Concerns**: Primary issues or objections raised
+- **Resolution Details**: Outcomes, agreements, or next steps
+- **Compliance Highlights**: Notable regulatory aspects (positive or negative)
+- **Improvement Opportunities**: Specific areas for agent coaching
+
+### API Integration - Call Analysis
+
+```json
+GET https://api.conversight-ai.com/v1/calls/{call_id}/analysis
+```
+
+#### Response Format
+
+```json
+{
+  "call_id": "CALL-001-20250115",
+  "agent_id": "agent_priya_sharma",
+  "customer_id": "cust_12345",
+  "timestamp": "2025-01-15T14:30:00Z",
+  "duration_seconds": 485,
+  "call_quality": {
+    "overall_score": 4.5,
+    "agent_performance": 4.8,
+    "customer_experience": 4.2,
+    "compliance_score": 100,
+    "resolution_effectiveness": 4.6
+  },
+  "summary": {
+    "key_points": [
+      "Loan repayment options discussed",
+      "Payment plan negotiated",
+      "Next payment date confirmed"
+    ],
+    "customer_concerns": [
+      "Temporary financial hardship due to medical expenses",
+      "Requested lower monthly installment"
+    ],
+    "resolution": "3-month reduced payment plan approved with extension of term",
+    "compliance_notes": "All mandatory disclosures provided correctly",
+    "improvement_areas": "Could have explored hardship documentation options"
+  },
+  "aqs_score": 92.5,
+  "transcription_url": "https://api.conversight-ai.com/v1/calls/CALL-001-20250115/transcript",
+  "recording_url": "https://api.conversight-ai.com/v1/calls/CALL-001-20250115/recording"
+}
+```
+
+## Call List
+
+The Call List API provides access to call records with powerful filtering capabilities.
+
+### Filtering Options
+
+Calls can be filtered by:
+
+- **Agent ID**: Specific agent or team
+- **Customer ID**: Individual customer records
+- **Call ID**: Direct lookup of specific calls
+- **Date Range**: Time period selection
+- **Call Outcome**: Filtered by resolution type
+- **AQS Score Range**: Performance-based filtering
+- **Call Duration**: Length-based filtering
+
+### API Integration - Call List
+
+```json
+GET https://api.conversight-ai.com/v1/calls
+```
+
+#### Request Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `agent_id` | string | Filter by specific agent |
+| `customer_id` | string | Filter by specific customer |
+| `call_id` | string | Retrieve specific call by ID |
+| `date_range` | string | Time period (e.g., "7d", "30d", "custom") |
+| `date_start` | string | Start date for custom range (ISO-8601) |
+| `date_end` | string | End date for custom range (ISO-8601) |
+| `outcome` | string | Filter by call outcome type |
+| `min_score` | number | Minimum AQS score |
+| `max_score` | number | Maximum AQS score |
+| `min_duration` | number | Minimum call duration (seconds) |
+| `max_duration` | number | Maximum call duration (seconds) |
+| `page[size]` | number | Results per page (default: 20) |
+| `page[cursor]` | string | Pagination cursor |
+
+#### Response Format
+
+```json
+{
+  "calls": [
+    {
+      "call_id": "CALL-001-20250115",
+      "agent_id": "agent_priya_sharma",
+      "agent_name": "Priya Sharma",
+      "customer_id": "cust_12345",
+      "timestamp": "2025-01-15T14:30:00Z",
+      "duration_seconds": 485,
+      "call_type": "outbound",
+      "outcome": "payment_plan",
+      "aqs_score": 92.5,
+      "agent_performance": 4.8,
+      "customer_experience": 4.2,
+      "summary": "3-month reduced payment plan approved with extension of term"
+    },
+    {
+      "call_id": "CALL-002-20250115",
+      "agent_id": "agent_ankit_verma",
+      "agent_name": "Ankit Verma",
+      "customer_id": "cust_67890",
+      "timestamp": "2025-01-15T15:45:00Z",
+      "duration_seconds": 312,
+      "call_type": "inbound",
+      "outcome": "full_payment",
+      "aqs_score": 88.2,
+      "agent_performance": 4.5,
+      "customer_experience": 4.0,
+      "summary": "Customer agreed to make full payment by end of week"
+    }
+  ],
+  "pagination": {
+    "next_cursor": "eyJvZmZzZXQiOjIwfQ==",
+    "total_count": 143
+  }
+}
+```
+
+### Example Usage
+
+<CodeGroup>
+
+```javascript Call List Filtering
+const fetchCallsByAgent = async (agentId, dateRange = '30d') => {
+  const response = await fetch(
+    `https://api.conversight-ai.com/v1/calls?agent_id=${agentId}&date_range=${dateRange}`,
+    {
+      headers: {
+        'Authorization': `Bearer ${process.env.API_KEY}`
+      }
+    }
+  );
+  
+  return await response.json();
+};
+
+// Get high-performing calls for coaching examples
+const fetchHighPerformingCalls = async (minScore = 90) => {
+  const response = await fetch(
+    `https://api.conversight-ai.com/v1/calls?min_score=${minScore}&page[size]=10`,
+    {
+      headers: {
+        'Authorization': `Bearer ${process.env.API_KEY}`
+      }
+    }
+  );
+  
+  return await response.json();
+};
+```
+
+```python Call Analysis
+import requests
+import os
+
+def get_call_analysis(call_id):
+    """Retrieve detailed analysis for a specific call"""
+    response = requests.get(
+        f'https://api.conversight-ai.com/v1/calls/{call_id}/analysis',
+        headers={'Authorization': f'Bearer {os.environ["API_KEY"]}'}
+    )
+    
+    return response.json()
+
+def get_customer_calls(customer_id, date_range='90d'):
+    """Get all calls for a specific customer"""
+    response = requests.get(
+        'https://api.conversight-ai.com/v1/calls',
+        headers={'Authorization': f'Bearer {os.environ["API_KEY"]}'},
+        params={
+            'customer_id': customer_id,
+            'date_range': date_range,
+            'page[size]': 50
+        }
+    )
+    
+    return response.json()
+```
+
+</CodeGroup>
+
+<Note>
+  **Conversight AI for PayMe Calibration**: This scoring system is specifically tuned for PayMe's regulatory environment, customer base, and operational standards. Grade thresholds reflect PayMe's performance expectations and industry benchmarks.
+</Note>

@@ -1,0 +1,716 @@
+---
+title: 'Webhook Setup'
+description: 'Complete guide to setting up webhooks for real-time call data processing'
+---
+
+## Overview
+
+Webhooks allow you to receive real-time notifications when call processing is complete. Instead of polling the API, Conversight AI will send processed call data directly to your application.
+
+<Info>
+  **Real-time Processing**: Webhooks typically deliver processed call data within 3-7 minutes of call completion, depending on call length and complexity.
+</Info>
+
+## Webhook Flow
+
+<Steps>
+  <Step title="Call Processing Complete">
+    Conversight AI finishes analyzing a customer call
+  </Step>
+  <Step title="Webhook Triggered">
+    System sends POST request to your configured endpoint
+  </Step>
+  <Step title="Your Application Processes">
+    Your webhook handler receives and processes the call data
+  </Step>
+  <Step title="Acknowledgment">
+    Your endpoint returns 2xx status code to confirm receipt
+  </Step>
+</Steps>
+
+## Setting Up Your Webhook Endpoint
+
+### Endpoint Requirements
+
+Your webhook endpoint must:
+
+- **Accept POST requests** with JSON payload
+- **Respond within 5 seconds** with 2xx status code  
+- **Handle duplicate events** (idempotency)
+- **Verify webhook signatures** for security
+- **Process asynchronously** to avoid timeouts
+
+### Example Implementation
+
+<CodeGroup>
+
+```javascript Node.js + Express
+const express = require('express');
+const crypto = require('crypto');
+const app = express();
+
+app.use(express.json());
+
+// Webhook secret from Conversight AI dashboard
+const WEBHOOK_SECRET = process.env.CONVERSIGHT_WEBHOOK_SECRET;
+
+function verifyWebhookSignature(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(payload, 'utf8')
+    .digest('hex');
+  
+  return crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSignature, 'hex')
+  );
+}
+
+app.post('/webhooks/conversight', (req, res) => {
+  const signature = req.headers['x-webhook-secret'];
+  const payload = JSON.stringify(req.body);
+  
+  // Verify signature
+  if (!verifyWebhookSignature(payload, signature, WEBHOOK_SECRET)) {
+    console.error('Invalid webhook signature');
+    return res.status(401).send('Unauthorized');
+  }
+  
+  const { event_type, use_case, call_data } = req.body;
+  
+  // Respond immediately
+  res.status(200).json({ status: 'received' });
+  
+  // Process asynchronously
+  processCallData(call_data, use_case).catch(console.error);
+});
+
+async function processCallData(callData, useCase) {
+  try {
+    console.log(`Processing ${useCase} call: ${callData.call_id}`);
+    
+    // Store in database
+    await saveCallToDatabase(callData);
+    
+    // Update analytics
+    await updateAnalytics(callData, useCase);
+    
+    // Send notifications if needed
+    if (callData.agent_score < 3.0) {
+      await sendLowPerformanceAlert(callData);
+    }
+    
+  } catch (error) {
+    console.error('Failed to process call data:', error);
+    // Implement retry logic or dead letter queue
+  }
+}
+
+app.listen(3000, () => {
+  console.log('Webhook server running on port 3000');
+});
+```
+
+```python Python + Flask
+from flask import Flask, request, jsonify
+import hashlib
+import hmac
+import json
+import asyncio
+import os
+
+app = Flask(__name__)
+
+WEBHOOK_SECRET = os.environ['CONVERSIGHT_WEBHOOK_SECRET']
+
+def verify_webhook_signature(payload: str, signature: str, secret: str) -> bool:
+    expected_signature = hmac.new(
+        secret.encode('utf-8'),
+        payload.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
+    
+    return hmac.compare_digest(signature, expected_signature)
+
+@app.route('/webhooks/conversight', methods=['POST'])
+def webhook_handler():
+    signature = request.headers.get('X-Webhook-Secret')
+    payload = request.get_data(as_text=True)
+    
+    # Verify signature
+    if not verify_webhook_signature(payload, signature, WEBHOOK_SECRET):
+        app.logger.error('Invalid webhook signature')
+        return 'Unauthorized', 401
+    
+    data = request.get_json()
+    event_type = data.get('event_type')
+    use_case = data.get('use_case')
+    call_data = data.get('call_data')
+    
+    # Respond immediately
+    response = jsonify({'status': 'received'})
+    
+    # Process asynchronously (in production, use Celery or similar)
+    try:
+        asyncio.create_task(process_call_data(call_data, use_case))
+    except Exception as e:
+        app.logger.error(f'Failed to queue processing: {e}')
+    
+    return response, 200
+
+async def process_call_data(call_data, use_case):
+    try:
+        print(f"Processing {use_case} call: {call_data['call_id']}")
+        
+        # Store in database
+        await save_call_to_database(call_data)
+        
+        # Update analytics
+        await update_analytics(call_data, use_case)
+        
+        # Send notifications if needed
+        if call_data.get('agent_score', 5) < 3.0:
+            await send_low_performance_alert(call_data)
+            
+    except Exception as e:
+        print(f'Failed to process call data: {e}')
+        # Implement retry logic
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=3000)
+```
+
+```php PHP
+<?php
+// webhook.php
+
+$webhook_secret = $_ENV['CONVERSIGHT_WEBHOOK_SECRET'];
+
+function verify_webhook_signature($payload, $signature, $secret) {
+    $expected_signature = hash_hmac('sha256', $payload, $secret);
+    return hash_equals($signature, $expected_signature);
+}
+
+function process_call_data($call_data, $use_case) {
+    error_log("Processing {$use_case} call: {$call_data['call_id']}");
+    
+    try {
+        // Store in database
+        save_call_to_database($call_data);
+        
+        // Update analytics
+        update_analytics($call_data, $use_case);
+        
+        // Send notifications if needed
+        if (isset($call_data['agent_score']) && $call_data['agent_score'] < 3.0) {
+            send_low_performance_alert($call_data);
+        }
+        
+    } catch (Exception $e) {
+        error_log("Failed to process call data: " . $e->getMessage());
+        // Implement retry logic
+    }
+}
+
+// Main webhook handler
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $signature = $_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? '';
+    $payload = file_get_contents('php://input');
+    
+    // Verify signature
+    if (!verify_webhook_signature($payload, $signature, $webhook_secret)) {
+        http_response_code(401);
+        echo 'Unauthorized';
+        exit;
+    }
+    
+    $data = json_decode($payload, true);
+    $event_type = $data['event_type'] ?? '';
+    $use_case = $data['use_case'] ?? '';
+    $call_data = $data['call_data'] ?? [];
+    
+    // Respond immediately
+    http_response_code(200);
+    header('Content-Type: application/json');
+    echo json_encode(['status' => 'received']);
+    
+    // Process asynchronously (use job queue in production)
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    
+    process_call_data($call_data, $use_case);
+}
+?>
+```
+
+</CodeGroup>
+
+## Webhook Payload Structure
+
+### Standard Payload
+
+All webhooks follow this structure:
+
+```json
+{
+  "event_type": "call_processed",
+  "use_case": "loan_collections",
+  "timestamp": "2025-01-15T10:12:34Z",
+  "call_data": {
+    "call_id": "COLL-001-20250115",
+    "user_id": "12345678",
+    "agent_id": "agent_priya_sharma", 
+    "customer_phone": "+1234567890",
+    "call_type": "outbound",
+    "start_time": "2025-01-15T10:00:00Z",
+    "end_time": "2025-01-15T10:12:34Z",
+    "duration_seconds": 754,
+    "agent_score": 4.2,
+    "customer_score": 3.8,
+    "audio_file": {
+      "s3_bucket": "conversight-audio-files",
+      "s3_key": "collections/2025/01/15/COLL-001-20250115.wav"
+    },
+    "use_case_metadata": {
+      // Use case specific fields
+    }
+  }
+}
+```
+
+### Use Case-Specific Metadata
+
+<Tabs>
+  <Tab title="Loan Collections">
+    ```json
+    {
+      "use_case_metadata": {
+        "account_number": "ACC-789012",
+        "outstanding_balance": 2450.00,
+        "days_past_due": 45,
+        "promise_to_pay": {
+          "committed": true,
+          "amount": 500.00,
+          "date": "2025-01-20",
+          "confidence": "high"
+        },
+        "compliance_check": {
+          "violations_detected": 0,
+          "compliance_score": 0.95,
+          "regulatory_flags": []
+        },
+        "recovery_outcome": {
+          "payment_collected": 0.00,
+          "payment_scheduled": 500.00,
+          "account_status": "active"
+        }
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Pre-Sales">
+    ```json
+    {
+      "use_case_metadata": {
+        "lead_id": "LEAD-456789",
+        "qualification_score": 0.78,
+        "conversion_probability": 0.65,
+        "product_interest": ["analytics_platform", "compliance_monitoring"],
+        "budget_range": {
+          "min": 10000,
+          "max": 50000,
+          "currency": "USD"
+        },
+        "decision_timeline": "Q1_2025",
+        "objections_raised": ["price_concern", "integration_complexity"],
+        "next_steps": [
+          "Schedule technical demo",
+          "Prepare ROI analysis",
+          "Connect with technical team"
+        ]
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Post-Sales">
+    ```json
+    {
+      "use_case_metadata": {
+        "ticket_id": "TICKET-123456",
+        "issue_category": "technical_support",
+        "severity": "medium",
+        "resolution_status": "resolved",
+        "first_call_resolution": true,
+        "customer_satisfaction": 4.5,
+        "resolution_time_minutes": 18,
+        "knowledge_base_articles": ["KB-001", "KB-045"],
+        "escalation_required": false,
+        "follow_up_needed": false
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Security Implementation
+
+### Signature Verification
+
+Always verify webhook signatures to ensure authenticity:
+
+<CodeGroup>
+
+```javascript Signature Verification
+const crypto = require('crypto');
+
+function verifyWebhookSignature(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(payload, 'utf8')
+    .digest('hex');
+  
+  // Use timing-safe comparison
+  return crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSignature, 'hex')
+  );
+}
+
+// Usage in middleware
+app.use('/webhooks', (req, res, next) => {
+  const signature = req.headers['x-webhook-secret'];
+  const payload = JSON.stringify(req.body);
+  
+  if (!verifyWebhookSignature(payload, signature, process.env.WEBHOOK_SECRET)) {
+    return res.status(401).json({ error: 'Invalid signature' });
+  }
+  
+  next();
+});
+```
+
+```python Signature Verification
+import hashlib
+import hmac
+import time
+
+def verify_webhook_signature(payload: str, signature: str, secret: str) -> bool:
+    expected_signature = hmac.new(
+        secret.encode('utf-8'),
+        payload.encode('utf-8'),
+        hashlib.sha256
+    ).hexdigest()
+    
+    return hmac.compare_digest(signature, expected_signature)
+
+# Usage in Flask
+from functools import wraps
+
+def verify_webhook(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        signature = request.headers.get('X-Webhook-Secret')
+        payload = request.get_data(as_text=True)
+        
+        if not verify_webhook_signature(payload, signature, WEBHOOK_SECRET):
+            return 'Unauthorized', 401
+        
+        return f(*args, **kwargs)
+    return decorated_function
+
+@app.route('/webhooks/conversight', methods=['POST'])
+@verify_webhook
+def webhook_handler():
+    # Handler logic here
+    pass
+```
+
+</CodeGroup>
+
+### IP Allowlisting
+
+For additional security, allowlist Conversight AI's webhook IPs:
+
+```nginx nginx.conf
+# Allow Conversight AI webhook IPs
+allow 52.86.124.0/24;
+allow 54.239.98.0/24;
+deny all;
+
+location /webhooks/conversight {
+    proxy_pass http://your-app:3000;
+}
+```
+
+### HTTPS Enforcement
+
+Always use HTTPS for webhook endpoints:
+
+```javascript HTTPS Enforcement
+app.use((req, res, next) => {
+  if (req.header('x-forwarded-proto') !== 'https') {
+    return res.redirect(`https://${req.header('host')}${req.url}`);
+  }
+  next();
+});
+```
+
+## Error Handling and Retries
+
+### Retry Policy
+
+Conversight AI implements automatic retries with exponential backoff:
+
+| Attempt | Delay | Total Time |
+|---------|-------|------------|
+| 1 | Immediate | 0s |
+| 2 | 1 second | 1s |
+| 3 | 2 seconds | 3s |
+| 4 | 4 seconds | 7s |
+| 5 | 8 seconds | 15s |
+| 6 | 16 seconds | 31s |
+
+### Handling Failures
+
+<CodeGroup>
+
+```javascript Failure Handling
+app.post('/webhooks/conversight', async (req, res) => {
+  try {
+    // Process webhook
+    await processWebhook(req.body);
+    res.status(200).json({ status: 'success' });
+  } catch (error) {
+    console.error('Webhook processing failed:', error);
+    
+    // Return appropriate error status
+    if (error.name === 'ValidationError') {
+      res.status(400).json({ error: 'Invalid payload' });
+    } else if (error.name === 'DatabaseError') {
+      res.status(500).json({ error: 'Internal server error' });
+    } else {
+      res.status(500).json({ error: 'Processing failed' });
+    }
+  }
+});
+```
+
+```python Failure Handling
+@app.route('/webhooks/conversight', methods=['POST'])
+def webhook_handler():
+    try:
+        process_webhook(request.get_json())
+        return jsonify({'status': 'success'}), 200
+    except ValidationError as e:
+        app.logger.error(f'Validation error: {e}')
+        return jsonify({'error': 'Invalid payload'}), 400
+    except DatabaseError as e:
+        app.logger.error(f'Database error: {e}')
+        return jsonify({'error': 'Internal server error'}), 500
+    except Exception as e:
+        app.logger.error(f'Unexpected error: {e}')
+        return jsonify({'error': 'Processing failed'}), 500
+```
+
+</CodeGroup>
+
+### Dead Letter Queue
+
+For failed webhook processing:
+
+```javascript Dead Letter Queue
+const AWS = require('aws-sdk');
+const sqs = new AWS.SQS();
+
+async function processWebhookWithRetry(webhookData) {
+  try {
+    await processWebhook(webhookData);
+  } catch (error) {
+    console.error('Webhook processing failed:', error);
+    
+    // Send to dead letter queue for manual review
+    await sqs.sendMessage({
+      QueueUrl: process.env.WEBHOOK_DLQ_URL,
+      MessageBody: JSON.stringify({
+        webhook_data: webhookData,
+        error: error.message,
+        timestamp: new Date().toISOString()
+      })
+    }).promise();
+  }
+}
+```
+
+## Testing Your Webhook
+
+### Local Testing with ngrok
+
+<Steps>
+  <Step title="Install ngrok">
+    Download and install [ngrok](https://ngrok.com/) for local testing
+  </Step>
+  <Step title="Start your webhook server">
+    ```bash
+    node webhook-server.js
+    ```
+  </Step>
+  <Step title="Create tunnel">
+    ```bash
+    ngrok http 3000
+    ```
+  </Step>
+  <Step title="Configure webhook URL">
+    Use the ngrok URL in your Conversight AI webhook settings
+  </Step>
+</Steps>
+
+### Test Payload
+
+Use this test payload to verify your webhook handler:
+
+```json Test Payload
+{
+  "event_type": "call_processed",
+  "use_case": "loan_collections",
+  "timestamp": "2025-01-15T10:12:34Z",
+  "call_data": {
+    "call_id": "TEST-001-20250115",
+    "user_id": "test_user",
+    "agent_id": "test_agent",
+    "customer_phone": "+15551234567",
+    "call_type": "outbound",
+    "start_time": "2025-01-15T10:00:00Z",
+    "end_time": "2025-01-15T10:12:34Z",
+    "duration_seconds": 754,
+    "agent_score": 4.2,
+    "customer_score": 3.8,
+    "use_case_metadata": {
+      "account_number": "TEST-ACCOUNT",
+      "outstanding_balance": 1000.00,
+      "promise_to_pay": {
+        "committed": true,
+        "amount": 250.00,
+        "date": "2025-01-20",
+        "confidence": "medium"
+      }
+    }
+  }
+}
+```
+
+### Testing Script
+
+<CodeGroup>
+
+```bash cURL Test
+curl -X POST http://localhost:3000/webhooks/conversight \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Secret: your_test_signature" \
+  -d @test-payload.json
+```
+
+```javascript Node.js Test
+const crypto = require('crypto');
+const fetch = require('node-fetch');
+
+const testPayload = { /* test payload */ };
+const secret = 'your_webhook_secret';
+const payload = JSON.stringify(testPayload);
+
+const signature = crypto
+  .createHmac('sha256', secret)
+  .update(payload)
+  .digest('hex');
+
+fetch('http://localhost:3000/webhooks/conversight', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Webhook-Secret': signature
+  },
+  body: payload
+});
+```
+
+</CodeGroup>
+
+## Production Deployment
+
+### Load Balancing
+
+For high-availability webhook processing:
+
+```yaml docker-compose.yml
+version: '3.8'
+services:
+  webhook-handler:
+    image: your-webhook-app
+    deploy:
+      replicas: 3
+    environment:
+      - CONVERSIGHT_WEBHOOK_SECRET=${WEBHOOK_SECRET}
+    ports:
+      - "3000"
+  
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - webhook-handler
+```
+
+### Monitoring
+
+Monitor webhook health with these metrics:
+
+```javascript Monitoring
+const prometheus = require('prom-client');
+
+const webhookCounter = new prometheus.Counter({
+  name: 'webhook_requests_total',
+  help: 'Total webhook requests',
+  labelNames: ['use_case', 'status']
+});
+
+const webhookDuration = new prometheus.Histogram({
+  name: 'webhook_processing_duration_seconds',
+  help: 'Webhook processing time',
+  labelNames: ['use_case']
+});
+
+app.post('/webhooks/conversight', async (req, res) => {
+  const start = Date.now();
+  const useCase = req.body.use_case;
+  
+  try {
+    await processWebhook(req.body);
+    webhookCounter.inc({ use_case: useCase, status: 'success' });
+    res.status(200).json({ status: 'success' });
+  } catch (error) {
+    webhookCounter.inc({ use_case: useCase, status: 'error' });
+    res.status(500).json({ error: 'Processing failed' });
+  } finally {
+    const duration = (Date.now() - start) / 1000;
+    webhookDuration.observe({ use_case: useCase }, duration);
+  }
+});
+```
+
+<Warning>
+  **Production Checklist**:
+  - ✅ HTTPS endpoint with valid SSL certificate
+  - ✅ Signature verification implemented
+  - ✅ Proper error handling and logging
+  - ✅ Async processing for heavy operations
+  - ✅ Dead letter queue for failed messages
+  - ✅ Monitoring and alerting setup
+  - ✅ Rate limiting if needed
+  - ✅ IP allowlisting configured
+</Warning>

@@ -1,0 +1,307 @@
+---
+title: 'Use Cases'
+description: 'Understanding the three core use cases: loan collections, pre-sales, and post-sales'
+---
+
+## Overview
+
+The Conversight AI API is designed around three distinct use cases, each optimized for specific business objectives and metrics. Every API endpoint requires specifying a `use_case` parameter to ensure you receive relevant, contextual data.
+
+<CardGroup cols={3}>
+  <Card title="Loan Collections" icon="coins" color="#ef4444">
+    Debt recovery and compliance monitoring
+  </Card>
+  <Card title="Pre-Sales" icon="handshake" color="#3b82f6">
+    Lead qualification and conversion optimization  
+  </Card>
+  <Card title="Post-Sales" icon="headset" color="#10b981">
+    Customer support and retention analytics
+  </Card>
+</CardGroup>
+
+## Loan Collections
+
+Optimize debt recovery operations while maintaining regulatory compliance and customer relationships.
+
+### Key Metrics
+
+<AccordionGroup>
+  <Accordion title="Recovery Rate">
+    Percentage of successfully recovered debts within the analysis period. Calculated as recovered amount / total outstanding debt.
+  </Accordion>
+  
+  <Accordion title="Promise-to-Pay Rate">
+    Percentage of calls resulting in payment commitments. Includes confidence scoring based on call analysis.
+  </Accordion>
+  
+  <Accordion title="Compliance Score">
+    Automated assessment of regulatory adherence including FDCPA, TCPA, and state-specific requirements.
+  </Accordion>
+  
+  <Accordion title="First Contact Resolution">
+    Percentage of accounts resolved on the first interaction without requiring follow-up calls.
+  </Accordion>
+</AccordionGroup>
+
+### Specialized Features
+
+- **Regulatory Compliance Monitoring**: Real-time detection of potential violations
+- **Payment Commitment Tracking**: AI-powered assessment of payment promise likelihood
+- **Debtor Profile Analysis**: Risk scoring and communication preference identification
+- **Negotiation Effectiveness**: Analysis of successful resolution strategies
+
+### API Endpoints
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /collections/dashboard` | Collections-specific KPIs and performance metrics |
+| `GET /collections/calls/{call_id}/analysis` | Detailed call analysis with compliance and recovery insights |
+
+### Example Response
+
+```json Collections Dashboard
+{
+  "use_case": "loan_collections",
+  "performance_metrics": {
+    "recovery_rate": {
+      "value": 0.342,
+      "display": "34.2%",
+      "trend": "up",
+      "benchmark": "industry_average"
+    },
+    "promise_to_pay_rate": {
+      "value": 0.567,
+      "display": "56.7%",
+      "confidence_breakdown": {
+        "high_confidence": 0.234,
+        "medium_confidence": 0.189,
+        "low_confidence": 0.144
+      }
+    }
+  },
+  "compliance_overview": {
+    "violations_detected": 3,
+    "compliance_score": 0.94,
+    "recent_issues": ["Excessive call frequency to debtor #12345"]
+  }
+}
+```
+
+---
+
+## Pre-Sales
+
+Enhance lead qualification and sales conversion through intelligent interaction analysis.
+
+### Key Metrics
+
+<AccordionGroup>
+  <Accordion title="Lead Qualification Score">
+    AI-powered assessment of lead quality based on conversation content, engagement level, and expressed interest.
+  </Accordion>
+  
+  <Accordion title="Conversion Probability">
+    Predictive score indicating likelihood of lead converting to customer based on historical patterns.
+  </Accordion>
+  
+  <Accordion title="Sales Effectiveness">
+    Analysis of sales techniques, objection handling, and presentation quality during calls.
+  </Accordion>
+  
+  <Accordion title="Pipeline Velocity">
+    Speed at which leads progress through sales stages based on interaction quality.
+  </Accordion>
+</AccordionGroup>
+
+### Specialized Features
+
+- **Lead Scoring**: Automated qualification based on conversation analysis
+- **Objection Analysis**: Identification and categorization of customer concerns
+- **Product Interest Mapping**: Understanding which products/services resonate with prospects
+- **Follow-up Recommendations**: AI-suggested next steps and timing
+
+### API Endpoints
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /pre-sales/dashboard` | Sales performance metrics and lead quality insights |
+| `GET /pre-sales/calls/{call_id}/analysis` | Individual call analysis with conversion predictions |
+
+### Example Response
+
+```json Pre-Sales Analysis
+{
+  "use_case": "pre_sales",
+  "lead_analysis": {
+    "qualification_score": {
+      "value": 0.78,
+      "factors": {
+        "budget_confirmed": true,
+        "decision_maker": true,
+        "timeline_identified": "Q1_2025",
+        "pain_points_identified": ["manual_processes", "compliance_costs"]
+      }
+    },
+    "conversion_probability": {
+      "value": 0.65,
+      "confidence": "high",
+      "similar_leads_converted": 0.72
+    }
+  },
+  "sales_effectiveness": {
+    "presentation_quality": 0.82,
+    "objection_handling": 0.75,
+    "rapport_building": 0.88,
+    "product_positioning": 0.79
+  },
+  "recommended_actions": [
+    "Schedule technical demo within 5 days",
+    "Prepare ROI calculation for manual process automation",
+    "Connect with compliance team for regulatory discussion"
+  ]
+}
+```
+
+---
+
+## Post-Sales
+
+Improve customer satisfaction and retention through comprehensive support interaction analysis.
+
+### Key Metrics
+
+<AccordionGroup>
+  <Accordion title="Customer Satisfaction Score">
+    Sentiment-based satisfaction assessment derived from support interactions and feedback.
+  </Accordion>
+  
+  <Accordion title="First Call Resolution Rate">
+    Percentage of support issues resolved during the initial contact without escalation.
+  </Accordion>
+  
+  <Accordion title="Issue Category Distribution">
+    Breakdown of support requests by type, severity, and resolution complexity.
+  </Accordion>
+  
+  <Accordion title="Agent Expertise Matching">
+    Analysis of how well support requests are routed to agents with relevant expertise.
+  </Accordion>
+</AccordionGroup>
+
+### Specialized Features
+
+- **Issue Classification**: Automatic categorization of support requests and severity assessment
+- **Resolution Path Analysis**: Identification of efficient problem-solving approaches
+- **Customer Health Scoring**: Predictive indicators of account risk and expansion opportunities
+- **Knowledge Gap Identification**: Areas where additional training or documentation is needed
+
+### API Endpoints
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /post-sales/dashboard` | Support performance and customer health metrics |
+| `GET /post-sales/calls/{call_id}/analysis` | Detailed support interaction analysis |
+
+### Example Response
+
+```json Post-Sales Dashboard
+{
+  "use_case": "post_sales",
+  "support_metrics": {
+    "first_call_resolution": {
+      "value": 0.73,
+      "display": "73%",
+      "by_category": {
+        "technical_issues": 0.68,
+        "billing_questions": 0.89,
+        "feature_requests": 0.45
+      }
+    },
+    "customer_satisfaction": {
+      "average_score": 4.2,
+      "distribution": {
+        "very_satisfied": 0.42,
+        "satisfied": 0.31,
+        "neutral": 0.18,
+        "dissatisfied": 0.09
+      }
+    }
+  },
+  "issue_insights": {
+    "trending_categories": ["api_integration", "reporting_features"],
+    "resolution_times": {
+      "median_minutes": 18,
+      "complex_issues_hours": 4.5
+    }
+  },
+  "retention_indicators": {
+    "at_risk_accounts": 7,
+    "expansion_opportunities": 12,
+    "health_score_average": 0.78
+  }
+}
+```
+
+---
+
+## Cross-Use-Case Analytics
+
+### Comparative Analysis
+
+The `/analytics/comparison` endpoint allows you to analyze performance across multiple use cases:
+
+```json Cross-Use-Case Comparison
+{
+  "period": "30d",
+  "comparison": {
+    "loan_collections": {
+      "total_calls": 150,
+      "average_agent_score": 4.2,
+      "success_rate": 0.34
+    },
+    "pre_sales": {
+      "total_calls": 89,
+      "average_agent_score": 4.5,
+      "success_rate": 0.28
+    },
+    "post_sales": {
+      "total_calls": 203,
+      "average_agent_score": 4.3,
+      "success_rate": 0.73
+    }
+  },
+  "insights": [
+    "Pre-sales team shows highest agent performance scores",
+    "Post-sales achieves best success rates due to first-call resolution focus",
+    "Collections volume increased 15% month-over-month"
+  ]
+}
+```
+
+## Best Practices
+
+<Warning>
+  **Use Case Consistency**: Always specify the correct `use_case` parameter. Mixing use cases in analytics can lead to misleading insights due to different success criteria and metrics.
+</Warning>
+
+### Department Segmentation
+
+Most endpoints support optional `department` filtering for organizational analysis:
+
+```bash
+# Analyze specific team performance
+curl -H "Authorization: Bearer YOUR_API_KEY" \
+  "https://api.conversight-ai.com/v1/dashboard/metrics?use_case=loan_collections&department=collections_team_a"
+```
+
+### Time Range Selection
+
+Use appropriate time ranges based on your use case:
+
+- **Collections**: 30-90 days for meaningful recovery rate analysis
+- **Pre-Sales**: 7-30 days for pipeline velocity insights  
+- **Post-Sales**: 7-30 days for support trend identification
+
+<Tip>
+  Different use cases may have varying data freshness requirements. Collections data typically updates hourly, while pre-sales and post-sales data updates in near real-time.
+</Tip>

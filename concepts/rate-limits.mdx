@@ -1,0 +1,521 @@
+---
+title: 'Rate Limits'
+description: 'Understanding and handling API rate limits effectively'
+---
+
+## Overview
+
+The Conversight AI API implements rate limiting to ensure fair usage and maintain service quality for all users. Rate limits are applied per API key and use a **token bucket** algorithm with burst capacity.
+
+## Rate Limit Tiers
+
+### Default Limits
+
+| Metric | Limit | Burst Capacity |
+|--------|-------|----------------|
+| **Requests per minute** | 120 | 240 |
+| **Concurrent requests** | 10 | 20 |
+| **Data transfer** | 10 MB/min | 20 MB/min |
+
+### Enterprise Limits
+
+Enterprise customers can request higher limits:
+
+| Metric | Standard | Premium | Enterprise |
+|--------|----------|---------|------------|
+| **Requests per minute** | 120 | 300 | 600 |
+| **Burst capacity** | 240 | 600 | 1200 |
+| **Concurrent requests** | 10 | 25 | 50 |
+
+<Note>
+  Contact [support@conversight-ai.com](mailto:support@conversight-ai.com) to discuss custom rate limits for your use case.
+</Note>
+
+## Rate Limit Headers
+
+Every API response includes rate limit information in the headers:
+
+```http
+HTTP/1.1 200 OK
+X-RateLimit-Limit: 120
+X-RateLimit-Remaining: 115
+X-RateLimit-Reset: 1640995200
+X-RateLimit-Burst-Limit: 240
+X-RateLimit-Burst-Remaining: 235
+```
+
+### Header Descriptions
+
+| Header | Description |
+|--------|-------------|
+| `X-RateLimit-Limit` | Requests per minute limit |
+| `X-RateLimit-Remaining` | Requests remaining in current window |
+| `X-RateLimit-Reset` | Unix timestamp when the limit resets |
+| `X-RateLimit-Burst-Limit` | Maximum burst capacity |
+| `X-RateLimit-Burst-Remaining` | Burst requests remaining |
+
+## Handling Rate Limits
+
+### 429 Response Format
+
+When you exceed rate limits, you'll receive a `429 Too Many Requests` response:
+
+```json
+{
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Rate limit exceeded. Try again in 45 seconds.",
+    "retry_after": 45,
+    "limit_type": "requests_per_minute"
+  }
+}
+```
+
+The response includes a `Retry-After` header indicating when to retry:
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 45
+Content-Type: application/json
+```
+
+### Exponential Backoff
+
+Implement exponential backoff for robust rate limit handling:
+
+<CodeGroup>
+
+```javascript Node.js
+class ConversightClient {
+  async makeRequest(url, options, maxRetries = 3) {
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        const response = await fetch(url, options);
+        
+        if (response.status === 429) {
+          const retryAfter = response.headers.get('Retry-After') || 60;
+          const delay = Math.min(retryAfter * 1000, 2 ** attempt * 1000);
+          
+          console.log(`Rate limited. Waiting ${delay}ms before retry ${attempt + 1}/${maxRetries}`);
+          await this.sleep(delay);
+          continue;
+        }
+        
+        return response;
+      } catch (error) {
+        if (attempt === maxRetries - 1) throw error;
+        await this.sleep(2 ** attempt * 1000);
+      }
+    }
+  }
+  
+  sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}
+```
+
+```python Python
+import time
+import requests
+from typing import Optional
+
+class ConversightClient:
+    def __init__(self, api_key: str):
+        self.api_key = api_key
+        self.base_url = "https://api.conversight-ai.com/v1"
+    
+    def make_request(self, endpoint: str, params: dict = None, max_retries: int = 3):
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        url = f"{self.base_url}/{endpoint}"
+        
+        for attempt in range(max_retries):
+            try:
+                response = requests.get(url, headers=headers, params=params)
+                
+                if response.status_code == 429:
+                    retry_after = int(response.headers.get('Retry-After', 60))
+                    delay = min(retry_after, 2 ** attempt)
+                    
+                    print(f"Rate limited. Waiting {delay}s before retry {attempt + 1}/{max_retries}")
+                    time.sleep(delay)
+                    continue
+                
+                response.raise_for_status()
+                return response.json()
+                
+            except requests.RequestException as e:
+                if attempt == max_retries - 1:
+                    raise e
+                time.sleep(2 ** attempt)
+```
+
+</CodeGroup>
+
+### Proactive Rate Limit Monitoring
+
+Monitor rate limits proactively to avoid hitting limits:
+
+<CodeGroup>
+
+```javascript Proactive Monitoring
+class RateLimitMonitor {
+  constructor() {
+    this.remaining = null;
+    this.resetTime = null;
+    this.burstRemaining = null;
+  }
+  
+  updateFromResponse(response) {
+    this.remaining = parseInt(response.headers.get('X-RateLimit-Remaining'));
+    this.resetTime = parseInt(response.headers.get('X-RateLimit-Reset'));
+    this.burstRemaining = parseInt(response.headers.get('X-RateLimit-Burst-Remaining'));
+  }
+  
+  shouldDelay() {
+    // If less than 10% of limit remaining, add delay
+    return this.remaining && this.remaining < 12;
+  }
+  
+  getDelayMs() {
+    if (!this.shouldDelay()) return 0;
+    
+    const now = Math.floor(Date.now() / 1000);
+    const timeUntilReset = this.resetTime - now;
+    
+    // Spread remaining requests evenly over time until reset
+    return Math.max(1000, (timeUntilReset * 1000) / this.remaining);
+  }
+}
+
+// Usage
+const monitor = new RateLimitMonitor();
+
+async function makeRequestWithMonitoring(url, options) {
+  if (monitor.shouldDelay()) {
+    await sleep(monitor.getDelayMs());
+  }
+  
+  const response = await fetch(url, options);
+  monitor.updateFromResponse(response);
+  
+  return response;
+}
+```
+
+```python Proactive Monitoring
+class RateLimitMonitor:
+    def __init__(self):
+        self.remaining = None
+        self.reset_time = None
+        self.burst_remaining = None
+    
+    def update_from_response(self, response):
+        self.remaining = int(response.headers.get('X-RateLimit-Remaining', 0))
+        self.reset_time = int(response.headers.get('X-RateLimit-Reset', 0))
+        self.burst_remaining = int(response.headers.get('X-RateLimit-Burst-Remaining', 0))
+    
+    def should_delay(self):
+        return self.remaining is not None and self.remaining < 12
+    
+    def get_delay_seconds(self):
+        if not self.should_delay():
+            return 0
+        
+        import time
+        now = int(time.time())
+        time_until_reset = self.reset_time - now
+        
+        return max(1, time_until_reset / self.remaining)
+
+# Usage
+monitor = RateLimitMonitor()
+
+def make_request_with_monitoring(url, headers, params=None):
+    if monitor.should_delay():
+        time.sleep(monitor.get_delay_seconds())
+    
+    response = requests.get(url, headers=headers, params=params)
+    monitor.update_from_response(response)
+    
+    return response
+```
+
+</CodeGroup>
+
+## Optimization Strategies
+
+### Request Batching
+
+Some endpoints support batching to reduce API calls:
+
+<CodeGroup>
+
+```javascript Batch Requests
+// Instead of multiple individual requests
+const agents = await Promise.all([
+  fetch('/agents/agent_1'),
+  fetch('/agents/agent_2'), 
+  fetch('/agents/agent_3')
+]);
+
+// Use list endpoint with filtering
+const response = await fetch('/agents?use_case=loan_collections&page[size]=100');
+const allAgents = response.json().agents;
+```
+
+```python Batch Requests
+# Instead of multiple individual requests
+agent_ids = ['agent_1', 'agent_2', 'agent_3']
+agents = [requests.get(f'/agents/{id}') for id in agent_ids]
+
+# Use list endpoint
+response = requests.get('/agents', params={
+    'use_case': 'loan_collections',
+    'page[size]': 100
+})
+all_agents = response.json()['agents']
+```
+
+</CodeGroup>
+
+### Caching Strategies
+
+Implement intelligent caching to reduce API calls:
+
+<CodeGroup>
+
+```javascript Caching
+class CachedConversightClient {
+  constructor(apiKey, cacheTtlMs = 300000) { // 5 minutes default
+    this.apiKey = apiKey;
+    this.cache = new Map();
+    this.cacheTtl = cacheTtlMs;
+  }
+  
+  getCacheKey(endpoint, params) {
+    return `${endpoint}:${JSON.stringify(params)}`;
+  }
+  
+  async get(endpoint, params = {}) {
+    const cacheKey = this.getCacheKey(endpoint, params);
+    const cached = this.cache.get(cacheKey);
+    
+    if (cached && Date.now() - cached.timestamp < this.cacheTtl) {
+      return cached.data;
+    }
+    
+    const response = await this.makeRequest(endpoint, params);
+    this.cache.set(cacheKey, {
+      data: response,
+      timestamp: Date.now()
+    });
+    
+    return response;
+  }
+}
+```
+
+```python Caching
+import time
+import hashlib
+import json
+from typing import Dict, Any
+
+class CachedConversightClient:
+    def __init__(self, api_key: str, cache_ttl_seconds: int = 300):
+        self.api_key = api_key
+        self.cache = {}
+        self.cache_ttl = cache_ttl_seconds
+    
+    def get_cache_key(self, endpoint: str, params: Dict[str, Any]) -> str:
+        params_str = json.dumps(params, sort_keys=True)
+        return f"{endpoint}:{hashlib.md5(params_str.encode()).hexdigest()}"
+    
+    def get(self, endpoint: str, params: Dict[str, Any] = None) -> Dict[str, Any]:
+        params = params or {}
+        cache_key = self.get_cache_key(endpoint, params)
+        cached = self.cache.get(cache_key)
+        
+        if cached and time.time() - cached['timestamp'] < self.cache_ttl:
+            return cached['data']
+        
+        response = self.make_request(endpoint, params)
+        self.cache[cache_key] = {
+            'data': response,
+            'timestamp': time.time()
+        }
+        
+        return response
+```
+
+</CodeGroup>
+
+### Parallel Request Management
+
+Control concurrent requests to stay within limits:
+
+<CodeGroup>
+
+```javascript Concurrency Control
+class ConcurrentRequestManager {
+  constructor(maxConcurrent = 8) {
+    this.maxConcurrent = maxConcurrent;
+    this.activeRequests = 0;
+    this.queue = [];
+  }
+  
+  async request(url, options) {
+    return new Promise((resolve, reject) => {
+      this.queue.push({ url, options, resolve, reject });
+      this.processQueue();
+    });
+  }
+  
+  async processQueue() {
+    if (this.activeRequests >= this.maxConcurrent || this.queue.length === 0) {
+      return;
+    }
+    
+    this.activeRequests++;
+    const { url, options, resolve, reject } = this.queue.shift();
+    
+    try {
+      const response = await fetch(url, options);
+      resolve(response);
+    } catch (error) {
+      reject(error);
+    } finally {
+      this.activeRequests--;
+      this.processQueue();
+    }
+  }
+}
+
+// Usage
+const manager = new ConcurrentRequestManager(5);
+const requests = urls.map(url => manager.request(url, { headers }));
+const responses = await Promise.all(requests);
+```
+
+```python Concurrency Control
+import asyncio
+import aiohttp
+from typing import List
+
+class ConcurrentRequestManager:
+    def __init__(self, max_concurrent: int = 8):
+        self.semaphore = asyncio.Semaphore(max_concurrent)
+    
+    async def request(self, session: aiohttp.ClientSession, url: str, headers: dict):
+        async with self.semaphore:
+            async with session.get(url, headers=headers) as response:
+                return await response.json()
+    
+    async def batch_requests(self, urls: List[str], headers: dict):
+        async with aiohttp.ClientSession() as session:
+            tasks = [self.request(session, url, headers) for url in urls]
+            return await asyncio.gather(*tasks)
+
+# Usage
+manager = ConcurrentRequestManager(5)
+responses = await manager.batch_requests(urls, headers)
+```
+
+</CodeGroup>
+
+## Monitoring and Alerting
+
+### Rate Limit Metrics
+
+Track these metrics in your application:
+
+```json
+{
+  "rate_limit_metrics": {
+    "requests_per_minute": 45,
+    "burst_usage_percent": 12.5,
+    "rate_limit_hits_24h": 3,
+    "average_response_time_ms": 250,
+    "cache_hit_rate": 0.78
+  }
+}
+```
+
+### Alerting Thresholds
+
+Set up alerts for:
+
+- **High usage**: &gt;80% of rate limit consistently
+- **Frequent 429s**: &gt;5 rate limit errors per hour
+- **Poor cache performance**: &lt;50% cache hit rate
+- **Slow responses**: &gt;500ms average response time
+
+### Dashboard Integration
+
+Monitor rate limits in your application dashboard:
+
+```javascript Rate Limit Dashboard
+function RateLimitWidget({ client }) {
+  const [metrics, setMetrics] = useState(null);
+  
+  useEffect(() => {
+    const updateMetrics = () => {
+      setMetrics({
+        remaining: client.getRemainingRequests(),
+        resetTime: client.getResetTime(),
+        usagePercent: client.getUsagePercent()
+      });
+    };
+    
+    updateMetrics();
+    const interval = setInterval(updateMetrics, 10000);
+    return () => clearInterval(interval);
+  }, [client]);
+  
+  return (
+    <div className="rate-limit-widget">
+      <h3>API Rate Limits</h3>
+      <div>Remaining: {metrics?.remaining}/120</div>
+      <div>Usage: {metrics?.usagePercent}%</div>
+      <div>Resets: {new Date(metrics?.resetTime * 1000).toLocaleTimeString()}</div>
+    </div>
+  );
+}
+```
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Design for Rate Limits">
+    - Implement exponential backoff from the start
+    - Cache frequently accessed data
+    - Use pagination efficiently
+    - Batch requests when possible
+  </Accordion>
+  
+  <Accordion title="Monitor Proactively">
+    - Track rate limit headers on every response
+    - Set up alerting for high usage
+    - Monitor cache hit rates
+    - Log rate limit events for analysis
+  </Accordion>
+  
+  <Accordion title="Optimize Request Patterns">
+    - Avoid polling; use webhooks when possible
+    - Combine related API calls
+    - Use appropriate cache TTLs
+    - Implement request deduplication
+  </Accordion>
+  
+  <Accordion title="Handle Errors Gracefully">
+    - Always implement retry logic
+    - Provide user feedback during delays
+    - Degrade functionality gracefully
+    - Log errors for debugging
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  **Production Considerations**: Always test your rate limiting handling in a staging environment that mirrors your production request patterns.
+</Warning>

@@ -1,0 +1,208 @@
+---
+title: "User Actions"
+api: "PUT https://api.conversight-ai.com/v1/users/{user_id}/status"
+description: "Manage user accounts with status changes, role updates, and user creation"
+---
+
+## Update User Status
+
+Change a user's account status (activate/deactivate).
+
+### Parameters
+
+<ParamField path="user_id" type="string" required>
+  Unique identifier for the user
+</ParamField>
+
+<ParamField body="status" type="string" required>
+  New status for the user
+  <Expandable title="Status Options">
+    - `active` - Activate the user account
+    - `inactive` - Deactivate the user account
+  </Expandable>
+</ParamField>
+
+<ParamField body="reason" type="string">
+  Optional reason for the status change
+</ParamField>
+
+### Request Example
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT https://api.conversight-ai.com/v1/users/user_priya_sharma/status \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "inactive", "reason": "Employee departure"}'
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/users/user_priya_sharma/status',
+  {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      status: 'active',
+      reason: 'Account reactivation'
+    })
+  }
+);
+
+const result = await response.json();
+console.log(`User status updated: ${result.status}`);
+```
+
+</RequestExample>
+
+---
+
+## Get User for Editing
+
+Retrieve user details formatted for editing forms.
+
+<RequestExample>
+
+```bash cURL
+curl https://api.conversight-ai.com/v1/users/user_priya_sharma/edit \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+---
+
+## Create User
+
+Create a new user account with specified permissions and role.
+
+### Parameters
+
+<ParamField body="name" type="string" required>
+  User's full name
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  User's email address (must be unique)
+</ParamField>
+
+<ParamField body="role" type="string" required>
+  User role assignment
+  <Expandable title="Available Roles">
+    - `admin` - Full system access
+    - `agent` - Operational user access
+    - `viewer` - Read-only access
+  </Expandable>
+</ParamField>
+
+<ParamField body="use_case_access" type="array" required>
+  Array of use cases the user can access
+  <Expandable title="Use Case Options">
+    - `loan_collections` - Collections operations
+    - `pre_sales` - Sales and lead management
+    - `post_sales` - Customer support
+  </Expandable>
+</ParamField>
+
+<ParamField body="department" type="string">
+  Department or team assignment
+</ParamField>
+
+<ParamField body="phone" type="string">
+  Contact phone number
+</ParamField>
+
+<ParamField body="location" type="string">
+  Work location or office
+</ParamField>
+
+### Request Example
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api.conversight-ai.com/v1/users \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ankit Verma",
+    "email": "ankit.verma@payme.in", 
+    "role": "agent",
+    "use_case_access": ["loan_collections", "pre_sales"],
+    "department": "collections_team_mumbai",
+    "phone": "+91-9876543210",
+    "location": "Mumbai, Maharashtra"
+  }'
+```
+
+```javascript Node.js
+const newUser = {
+  name: "Ankit Verma",
+  email: "ankit.verma@payme.in",
+  role: "agent", 
+  use_case_access: ["loan_collections", "pre_sales"],
+  department: "collections_team_mumbai",
+  phone: "+91-9876543210",
+  location: "Mumbai, Maharashtra"
+};
+
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/users',
+  {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(newUser)
+  }
+);
+
+const result = await response.json();
+console.log(`User created: ${result.user.id}`);
+```
+
+</RequestExample>
+
+### Response Example
+
+<ResponseExample>
+
+```json Create User Response
+{
+  "user": {
+    "id": "user_ankit_verma",
+    "profile": {
+      "name": "Ankit Verma",
+      "email": "ankit.verma@payme.in",
+      "department": "collections_team_mumbai",
+      "phone": "+91-9876543210",
+      "location": "Mumbai, Maharashtra"
+    },
+    "role": {
+      "type": "agent",
+      "display": "Agent"
+    },
+    "status": {
+      "type": "active",
+      "display": "Active"
+    },
+    "use_case_permissions": {
+      "loan_collections": ["read", "write"],
+      "pre_sales": ["read", "write"]
+    },
+    "created_at": "2025-01-15T10:30:00Z"
+  },
+  "setup_required": {
+    "password_reset_required": true,
+    "mfa_setup_required": true,
+    "welcome_email_sent": true
+  }
+}
+```
+
+</ResponseExample>

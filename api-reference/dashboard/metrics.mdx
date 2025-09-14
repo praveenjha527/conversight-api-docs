@@ -1,0 +1,561 @@
+---
+title: "Get Dashboard Metrics"
+api: "GET https://api.conversight-ai.com/v1/dashboard/metrics"
+description: "Retrieve KPI cards and performance metrics for a specific use case"
+---
+
+## Overview
+
+Get comprehensive performance metrics and KPIs for your selected use case. This endpoint provides the core data needed for dashboard overview cards, including period-over-period comparisons and trend indicators. The metrics are tailored for the Indian financial services market, with specific focus on loan collections, pre-sales, and post-sales operations.
+
+## Parameters
+
+<ParamField query="use_case" type="string" required>
+  The use case to retrieve metrics for
+  <Expandable title="Use Cases" defaultOpen>
+    - `loan_collections` - Debt recovery operations for personal, vehicle, and gold loans
+    - `pre_sales` - Lead qualification and sales for financial products
+    - `post_sales` - Customer support and retention for existing loan customers
+  </Expandable>
+</ParamField>
+
+<ParamField query="date_range" type="string" default="30d">
+  Time period for metrics calculation
+  <Expandable title="Available Ranges">
+    - `7d` - Last 7 days
+    - `30d` - Last 30 days (default)
+    - `90d` - Last 90 days
+  </Expandable>
+</ParamField>
+
+<ParamField query="department" type="string">
+  Optional department filter for organizational segmentation
+  <Expandable title="Department Examples">
+    - `mumbai_collections` - Mumbai collections team
+    - `delhi_collections` - Delhi collections team
+    - `bangalore_sales` - Bangalore sales team
+    - `chennai_support` - Chennai support team
+    - `hyderabad_operations` - Hyderabad operations team
+  </Expandable>
+</ParamField>
+
+<ParamField query="region" type="string">
+  Optional region filter for geographical segmentation
+  <Expandable title="Region Options">
+    - `north` - North India (Delhi, UP, Haryana, etc.)
+    - `south` - South India (Tamil Nadu, Karnataka, etc.)
+    - `east` - East India (West Bengal, Odisha, etc.)
+    - `west` - West India (Maharashtra, Gujarat, etc.)
+    - `central` - Central India (MP, Chhattisgarh, etc.)
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="use_case" type="string">
+  The use case these metrics apply to
+</ResponseField>
+
+<ResponseField name="period" type="string">
+  The time period for these metrics
+</ResponseField>
+
+<ResponseField name="metrics" type="object">
+  Core performance metrics available across all use cases
+  
+  <Expandable title="Core Metrics">
+    <ResponseField name="total_calls" type="object">
+      <Expandable title="Call Volume Metrics">
+        <ResponseField name="value" type="number">Current period call count</ResponseField>
+        <ResponseField name="previous_period" type="number">Previous period call count</ResponseField>
+        <ResponseField name="change_percent" type="number">Percentage change from previous period</ResponseField>
+        <ResponseField name="trend" type="string">Trend indicator: "up", "down", or "stable"</ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="average_agent_score" type="object">
+      <Expandable title="Agent Performance">
+        <ResponseField name="value" type="number">Average agent score (1-5 scale)</ResponseField>
+        <ResponseField name="max_value" type="number">Maximum possible score (5.0)</ResponseField>
+        <ResponseField name="previous_period" type="number">Previous period average</ResponseField>
+        <ResponseField name="change_percent" type="number">Percentage change</ResponseField>
+        <ResponseField name="trend" type="string">Performance trend</ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="average_customer_score" type="object">
+      <Expandable title="Customer Satisfaction">
+        <ResponseField name="value" type="number">Average customer satisfaction score</ResponseField>
+        <ResponseField name="max_value" type="number">Maximum possible score (5.0)</ResponseField>
+        <ResponseField name="previous_period" type="number">Previous period average</ResponseField>
+        <ResponseField name="change_percent" type="number">Percentage change</ResponseField>
+        <ResponseField name="trend" type="string">Satisfaction trend</ResponseField>
+      </Expandable>
+    </ResponseField>
+    
+    <ResponseField name="average_call_duration" type="object">
+      <Expandable title="Call Duration Metrics">
+        <ResponseField name="value_seconds" type="number">Average call duration in seconds</ResponseField>
+        <ResponseField name="previous_period_seconds" type="number">Previous period duration</ResponseField>
+        <ResponseField name="change_percent" type="number">Percentage change</ResponseField>
+        <ResponseField name="trend" type="string">Duration trend</ResponseField>
+        <ResponseField name="display" type="string">Human-readable format (MM:SS)</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="use_case_specific_metrics" type="object">
+  Metrics specific to the selected use case
+  
+  <Expandable title="Loan Collections Metrics">
+    <ResponseField name="recovery_rate" type="object">
+      <ResponseField name="value" type="number">Recovery rate as decimal (0.342 = 34.2%)</ResponseField>
+      <ResponseField name="display" type="string">Formatted percentage display</ResponseField>
+      <ResponseField name="previous_period" type="number">Previous period rate</ResponseField>
+      <ResponseField name="change_percent" type="number">Percentage point change</ResponseField>
+      <ResponseField name="trend" type="string">Recovery trend</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="promise_to_pay_rate" type="object">
+      <ResponseField name="value" type="number">Promise-to-pay rate as decimal</ResponseField>
+      <ResponseField name="display" type="string">Formatted percentage</ResponseField>
+      <ResponseField name="confidence_breakdown" type="object">
+        <ResponseField name="high_confidence" type="number">High confidence promises</ResponseField>
+        <ResponseField name="medium_confidence" type="number">Medium confidence promises</ResponseField>
+        <ResponseField name="low_confidence" type="number">Low confidence promises</ResponseField>
+      </ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="compliance_score" type="object">
+      <ResponseField name="value" type="number">Compliance score (0-1)</ResponseField>
+      <ResponseField name="display" type="string">Percentage format</ResponseField>
+      <ResponseField name="violations_count" type="number">Number of violations detected</ResponseField>
+      <ResponseField name="rbi_guidelines_adherence" type="number">RBI debt collection guidelines adherence score</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="loan_type_breakdown" type="object">
+      <ResponseField name="personal_loans" type="number">Personal loan recovery rate</ResponseField>
+      <ResponseField name="vehicle_loans" type="number">Vehicle loan recovery rate</ResponseField>
+      <ResponseField name="gold_loans" type="number">Gold loan recovery rate</ResponseField>
+      <ResponseField name="home_loans" type="number">Home loan recovery rate</ResponseField>
+      <ResponseField name="business_loans" type="number">Business/MSME loan recovery rate</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="digital_payment_adoption" type="object">
+      <ResponseField name="value" type="number">Digital payment adoption rate</ResponseField>
+      <ResponseField name="upi_payments" type="number">UPI payment percentage</ResponseField>
+      <ResponseField name="netbanking_payments" type="number">Netbanking payment percentage</ResponseField>
+      <ResponseField name="card_payments" type="number">Card payment percentage</ResponseField>
+    </ResponseField>
+  </Expandable>
+  
+  <Expandable title="Pre-Sales Metrics">
+    <ResponseField name="conversion_rate" type="object">
+      <ResponseField name="value" type="number">Lead to customer conversion rate</ResponseField>
+      <ResponseField name="display" type="string">Formatted percentage</ResponseField>
+      <ResponseField name="leads_converted" type="number">Number of conversions</ResponseField>
+      <ResponseField name="total_leads" type="number">Total leads processed</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="average_qualification_score" type="object">
+      <ResponseField name="value" type="number">Average lead qualification score</ResponseField>
+      <ResponseField name="qualified_leads" type="number">Number of qualified leads</ResponseField>
+      <ResponseField name="qualification_rate" type="number">Percentage of leads qualified</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="pipeline_velocity" type="object">
+      <ResponseField name="average_days" type="number">Average days to progress stages</ResponseField>
+      <ResponseField name="fastest_conversion" type="number">Fastest conversion time</ResponseField>
+      <ResponseField name="slowest_conversion" type="number">Slowest conversion time</ResponseField>
+    </ResponseField>
+  </Expandable>
+  
+  <Expandable title="Post-Sales Metrics">
+    <ResponseField name="first_call_resolution" type="object">
+      <ResponseField name="value" type="number">FCR rate as decimal</ResponseField>
+      <ResponseField name="display" type="string">Formatted percentage</ResponseField>
+      <ResponseField name="resolved_first_call" type="number">Issues resolved on first call</ResponseField>
+      <ResponseField name="total_issues" type="number">Total issues handled</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="average_resolution_time" type="object">
+      <ResponseField name="minutes" type="number">Average resolution time in minutes</ResponseField>
+      <ResponseField name="display" type="string">Human-readable format</ResponseField>
+      <ResponseField name="median_minutes" type="number">Median resolution time</ResponseField>
+    </ResponseField>
+    
+    <ResponseField name="customer_health_score" type="object">
+      <ResponseField name="average" type="number">Average customer health score</ResponseField>
+      <ResponseField name="at_risk_count" type="number">Number of at-risk accounts</ResponseField>
+      <ResponseField name="healthy_count" type="number">Number of healthy accounts</ResponseField>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/dashboard/metrics \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "use_case=loan_collections" \
+  --data-urlencode "date_range=30d" \
+  --data-urlencode "department=collections_team_a"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/dashboard/metrics?' + 
+  new URLSearchParams({
+    use_case: 'loan_collections',
+    date_range: '30d',
+    department: 'collections_team_a'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const metrics = await response.json();
+console.log(`Total calls: ${metrics.metrics.total_calls.value}`);
+```
+
+```python Python
+import requests
+import os
+
+response = requests.get(
+    'https://api.conversight-ai.com/v1/dashboard/metrics',
+    headers={'Authorization': f'Bearer {os.environ["API_KEY"]}'},
+    params={
+        'use_case': 'loan_collections',
+        'date_range': '30d',
+        'department': 'collections_team_a'
+    }
+)
+
+metrics = response.json()
+print(f"Recovery rate: {metrics['use_case_specific_metrics']['recovery_rate']['display']}")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Loan Collections Response
+{
+  "use_case": "loan_collections",
+  "period": "30d",
+  "department": "mumbai_collections",
+  "region": "west",
+  "metrics": {
+    "total_calls": {
+      "value": 50,
+      "previous_period": 43,
+      "change_percent": 16.3,
+      "trend": "up"
+    },
+    "average_agent_score": {
+      "value": 4.5,
+      "max_value": 5.0,
+      "previous_period": 4.3,
+      "change_percent": 4.7,
+      "trend": "up"
+    },
+    "average_customer_score": {
+      "value": 3.2,
+      "max_value": 5.0,
+      "previous_period": 3.0,
+      "change_percent": 6.7,
+      "trend": "up"
+    },
+    "average_call_duration": {
+      "value_seconds": 743,
+      "previous_period_seconds": 708,
+      "change_percent": 5.3,
+      "trend": "up",
+      "display": "12:23"
+    }
+  },
+  "use_case_specific_metrics": {
+    "recovery_rate": {
+      "value": 0.342,
+      "display": "34.2%",
+      "previous_period": 0.298,
+      "change_percent": 14.8,
+      "trend": "up"
+    },
+    "promise_to_pay_rate": {
+      "value": 0.567,
+      "display": "56.7%",
+      "previous_period": 0.523,
+      "change_percent": 8.4,
+      "trend": "up",
+      "confidence_breakdown": {
+        "high_confidence": 0.234,
+        "medium_confidence": 0.189,
+        "low_confidence": 0.144
+      }
+    },
+    "compliance_score": {
+      "value": 0.94,
+      "display": "94%",
+      "violations_count": 3,
+      "previous_period": 0.91,
+      "trend": "up",
+      "rbi_guidelines_adherence": 0.97
+    },
+    "loan_type_breakdown": {
+      "personal_loans": 0.38,
+      "vehicle_loans": 0.42,
+      "gold_loans": 0.29,
+      "home_loans": 0.31,
+      "business_loans": 0.27
+    },
+    "digital_payment_adoption": {
+      "value": 0.73,
+      "upi_payments": 0.45,
+      "netbanking_payments": 0.18,
+      "card_payments": 0.10
+    },
+    "total_recovery_amount": {
+      "value": 4250000,
+      "display": "₹42,50,000",
+      "previous_period": 3680000,
+      "change_percent": 15.5,
+      "trend": "up"
+    }
+  },
+  "data_freshness": {
+    "last_updated": "2025-01-15T10:30:00Z",
+    "data_lag_minutes": 15
+  }
+}
+```
+
+```json Pre-Sales Response  
+{
+  "use_case": "pre_sales",
+  "period": "30d",
+  "department": "bangalore_sales",
+  "region": "south",
+  "metrics": {
+    "total_calls": {
+      "value": 89,
+      "previous_period": 76,
+      "change_percent": 17.1,
+      "trend": "up"
+    },
+    "average_agent_score": {
+      "value": 4.5,
+      "max_value": 5.0,
+      "previous_period": 4.2,
+      "change_percent": 7.1,
+      "trend": "up"
+    },
+    "average_customer_score": {
+      "value": 4.1,
+      "max_value": 5.0,
+      "previous_period": 3.9,
+      "change_percent": 5.1,
+      "trend": "up"
+    },
+    "average_call_duration": {
+      "value_seconds": 1245,
+      "previous_period_seconds": 1198,
+      "change_percent": 3.9,
+      "trend": "up",
+      "display": "20:45"
+    }
+  },
+  "use_case_specific_metrics": {
+    "conversion_rate": {
+      "value": 0.28,
+      "display": "28%",
+      "leads_converted": 25,
+      "total_leads": 89,
+      "previous_period": 0.24,
+      "trend": "up"
+    },
+    "average_qualification_score": {
+      "value": 0.73,
+      "qualified_leads": 65,
+      "qualification_rate": 0.73,
+      "display": "73%"
+    },
+    "pipeline_velocity": {
+      "average_days": 14.5,
+      "fastest_conversion": 3,
+      "slowest_conversion": 45,
+      "display": "14.5 days average"
+    },
+    "product_interest": {
+      "personal_loans": 0.42,
+      "vehicle_loans": 0.28,
+      "gold_loans": 0.15,
+      "home_loans": 0.10,
+      "business_loans": 0.05
+    },
+    "language_preference": {
+      "english": 0.35,
+      "hindi": 0.25,
+      "kannada": 0.30,
+      "tamil": 0.05,
+      "telugu": 0.05
+    },
+    "average_loan_amount": {
+      "value": 325000,
+      "display": "₹3,25,000",
+      "previous_period": 295000,
+      "change_percent": 10.2,
+      "trend": "up"
+    }
+  }
+}
+```
+
+```json Post-Sales Response
+{
+  "use_case": "post_sales", 
+  "period": "30d",
+  "department": "chennai_support",
+  "region": "south",
+  "metrics": {
+    "total_calls": {
+      "value": 203,
+      "previous_period": 189,
+      "change_percent": 7.4,
+      "trend": "up"
+    },
+    "average_agent_score": {
+      "value": 4.3,
+      "max_value": 5.0,
+      "previous_period": 4.1,
+      "change_percent": 4.9,
+      "trend": "up"
+    },
+    "average_customer_score": {
+      "value": 4.2,
+      "max_value": 5.0,
+      "previous_period": 4.0,
+      "change_percent": 5.0,
+      "trend": "up"
+    },
+    "average_call_duration": {
+      "value_seconds": 892,
+      "previous_period_seconds": 934,
+      "change_percent": -4.5,
+      "trend": "down",
+      "display": "14:52"
+    }
+  },
+  "use_case_specific_metrics": {
+    "first_call_resolution": {
+      "value": 0.73,
+      "display": "73%",
+      "resolved_first_call": 148,
+      "total_issues": 203,
+      "previous_period": 0.69,
+      "trend": "up"
+    },
+    "average_resolution_time": {
+      "minutes": 18.5,
+      "display": "18.5 minutes",
+      "median_minutes": 15.0,
+      "previous_period": 21.2,
+      "trend": "down"
+    },
+    "customer_health_score": {
+      "average": 0.78,
+      "at_risk_count": 7,
+      "healthy_count": 196,
+      "display": "78% average health"
+    },
+    "issue_categories": {
+      "emi_payment_issues": 0.35,
+      "loan_statement_requests": 0.25,
+      "prepayment_queries": 0.15,
+      "digital_access_issues": 0.12,
+      "documentation_requests": 0.08,
+      "other": 0.05
+    },
+    "digital_adoption": {
+      "mobile_app_users": 0.65,
+      "web_portal_users": 0.25,
+      "non_digital_users": 0.10
+    },
+    "language_breakdown": {
+      "tamil": 0.55,
+      "english": 0.30,
+      "telugu": 0.10,
+      "hindi": 0.05
+    }
+  }
+}
+```
+
+</ResponseExample>
+
+## Error Responses
+
+<ResponseExample>
+
+```json 400 - Missing Required Parameter
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "use_case parameter is required",
+    "suggested_action": "Provide one of: loan_collections, pre_sales, post_sales"
+  }
+}
+```
+
+```json 400 - Invalid Use Case
+{
+  "error": {
+    "code": "VALIDATION_ERROR", 
+    "message": "Invalid use_case value",
+    "suggested_action": "Use one of: loan_collections, pre_sales, post_sales"
+  }
+}
+```
+
+```json 429 - Rate Limited
+{
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Rate limit exceeded. Try again in 45 seconds.",
+    "retry_after": 45
+  }
+}
+```
+
+</ResponseExample>
+
+## Usage Notes
+
+<Note>
+  **Data Freshness**: Metrics are updated every 15 minutes. The `data_freshness` object indicates when data was last refreshed and current lag time.
+</Note>
+
+<Warning>
+  **Sample Size**: Trend indicators are only shown when there's sufficient data for statistical significance (minimum 20 calls for the period).
+</Warning>
+
+<Tip>
+  **Regional Analysis**: Use the `region` parameter to analyze performance across different parts of India. This helps identify regional trends in loan repayment behaviors and customer preferences.
+</Tip>
+
+<Tip>
+  **Department Filtering**: Use the `department` parameter to segment metrics by team or organizational unit. This is particularly useful for large organizations with multiple collection teams or sales divisions across different cities.
+</Tip>
+
+<Tip>
+  **Festival Seasonality**: When analyzing metrics, consider Indian festival seasons (Diwali, Eid, etc.) which may affect payment patterns and call volumes. Use date ranges that account for these seasonal variations.
+</Tip>
+
+<Warning>
+  **RBI Compliance**: Ensure all collection practices reflected in metrics adhere to RBI guidelines for fair practices in lending and debt collection.
+</Warning>

@@ -1,0 +1,482 @@
+---
+title: "Cross-Use-Case Comparison"
+api: "GET https://api.conversight-ai.com/v1/analytics/comparison"
+description: "Compare performance metrics across multiple use cases for strategic insights"
+---
+
+## Overview
+
+Analyze and compare performance across loan collections, pre-sales, and post-sales use cases. This endpoint provides strategic insights for resource allocation, team optimization, and cross-functional performance analysis.
+
+## Parameters
+
+<ParamField query="date_range" type="string" default="30d">
+  Time period for comparison analysis
+  <Expandable title="Available Ranges">
+    - `7d` - Last 7 days
+    - `30d` - Last 30 days (default)
+    - `90d` - Last 90 days
+    - `1y` - Last year (quarterly breakdown)
+  </Expandable>
+</ParamField>
+
+<ParamField query="use_cases" type="array">
+  Specific use cases to compare (defaults to all available)
+  <Expandable title="Use Case Options">
+    - `loan_collections` - Collections operations
+    - `pre_sales` - Sales and lead qualification
+    - `post_sales` - Customer support and retention
+    - If omitted, includes all use cases with data
+  </Expandable>
+</ParamField>
+
+<ParamField query="departments" type="array">
+  Filter comparison by specific departments
+</ParamField>
+
+<ParamField query="metrics" type="array">
+  Specific metrics to compare (defaults to core metrics)
+  <Expandable title="Available Metrics">
+    - `agent_score` - Agent performance scores
+    - `customer_score` - Customer satisfaction scores
+    - `call_volume` - Total call counts
+    - `success_rate` - Use case-specific success rates
+    - `efficiency` - Time and productivity metrics
+  </Expandable>
+</ParamField>
+
+<ParamField query="include_trends" type="boolean" default="false">
+  Include time-series trend data for each use case
+</ParamField>
+
+## Response
+
+<ResponseField name="period" type="string">
+  Time period for the comparison analysis
+</ResponseField>
+
+<ResponseField name="comparison" type="object">
+  Performance metrics by use case
+  <Expandable title="Use Case Comparison">
+    <ResponseField name="loan_collections" type="object">Collections performance data</ResponseField>
+    <ResponseField name="pre_sales" type="object">Sales performance data</ResponseField>
+    <ResponseField name="post_sales" type="object">Support performance data</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="insights" type="array">
+  AI-generated strategic insights and recommendations
+</ResponseField>
+
+<ResponseField name="benchmarks" type="object">
+  Cross-use-case performance benchmarks and rankings
+</ResponseField>
+
+<ResponseField name="resource_allocation" type="object">
+  Recommendations for team and resource optimization
+</ResponseField>
+
+<ResponseField name="trends" type="object">
+  Time-series data when include_trends=true
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/analytics/comparison \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "date_range=90d" \
+  --data-urlencode "include_trends=true"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/analytics/comparison?' + 
+  new URLSearchParams({
+    date_range: '90d',
+    use_cases: ['loan_collections', 'pre_sales', 'post_sales'],
+    include_trends: 'true'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const comparison = await response.json();
+
+// Identify top performing use case
+const useCases = Object.entries(comparison.comparison);
+const topUseCase = useCases.reduce((top, [name, data]) => 
+  data.average_agent_score > (top.data?.average_agent_score || 0) 
+    ? { name, data } 
+    : top
+, {});
+
+console.log(`Top performing use case: ${topUseCase.name}`);
+console.log(`Average agent score: ${topUseCase.data.average_agent_score}`);
+```
+
+```python Python
+import requests
+import os
+
+response = requests.get(
+    'https://api.conversight-ai.com/v1/analytics/comparison',
+    headers={'Authorization': f'Bearer {os.environ["API_KEY"]}'},
+    params={
+        'date_range': '90d',
+        'use_cases': ['loan_collections', 'pre_sales', 'post_sales'],
+        'include_trends': True
+    }
+)
+
+data = response.json()
+
+# Analyze resource allocation recommendations
+allocation = data.get('resource_allocation', {})
+if allocation.get('recommendations'):
+    print("Resource Allocation Recommendations:")
+    for rec in allocation['recommendations']:
+        print(f"- {rec}")
+
+# Compare success rates across use cases
+comparison = data['comparison']
+for use_case, metrics in comparison.items():
+    success_rate = metrics.get('success_rate', 0)
+    print(f"{use_case}: {success_rate:.1%} success rate")
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Cross-Use-Case Comparison
+{
+  "period": "90d",
+  "comparison": {
+    "loan_collections": {
+      "total_calls": 450,
+      "active_agents": 8,
+      "average_agent_score": 4.2,
+      "average_customer_score": 3.8,
+      "success_rate": 0.34,
+      "efficiency_score": 0.78,
+      "call_volume_trend": "up",
+      "performance_consistency": 0.89,
+      "use_case_metrics": {
+        "recovery_rate": 0.34,
+        "compliance_score": 0.95,
+        "promise_to_pay_rate": 0.58
+      }
+    },
+    "pre_sales": {
+      "total_calls": 267,
+      "active_agents": 6,
+      "average_agent_score": 4.5,
+      "average_customer_score": 4.2,
+      "success_rate": 0.28,
+      "efficiency_score": 0.82,
+      "call_volume_trend": "up",
+      "performance_consistency": 0.92,
+      "use_case_metrics": {
+        "conversion_rate": 0.28,
+        "qualification_accuracy": 0.84,
+        "pipeline_velocity_days": 16.5
+      }
+    },
+    "post_sales": {
+      "total_calls": 609,
+      "active_agents": 12,
+      "average_agent_score": 4.3,
+      "average_customer_score": 4.4,
+      "success_rate": 0.73,
+      "efficiency_score": 0.85,
+      "call_volume_trend": "stable",
+      "performance_consistency": 0.87,
+      "use_case_metrics": {
+        "first_call_resolution": 0.73,
+        "average_resolution_minutes": 18.5,
+        "customer_satisfaction": 4.4
+      }
+    }
+  },
+  "insights": [
+    "Pre-sales team shows highest agent performance scores (4.5/5) but lowest call volume per agent",
+    "Post-sales achieves best success rates (73% FCR) and handles 2.3x more calls than other teams",
+    "Collections volume increased 15% quarter-over-quarter, indicating growing business need",
+    "All teams show improving performance trends with pre-sales leading in consistency",
+    "Customer satisfaction is highest in post-sales (4.4/5) and lowest in collections (3.8/5)"
+  ],
+  "benchmarks": {
+    "top_performing_use_case": {
+      "by_agent_score": "pre_sales",
+      "by_customer_score": "post_sales", 
+      "by_success_rate": "post_sales",
+      "by_efficiency": "post_sales"
+    },
+    "relative_performance": {
+      "loan_collections": {
+        "agent_score_rank": 3,
+        "customer_score_rank": 3,
+        "efficiency_rank": 3,
+        "improvement_rate": 0.12
+      },
+      "pre_sales": {
+        "agent_score_rank": 1,
+        "customer_score_rank": 2,
+        "efficiency_rank": 2,
+        "improvement_rate": 0.08
+      },
+      "post_sales": {
+        "agent_score_rank": 2,
+        "customer_score_rank": 1,
+        "efficiency_rank": 1,
+        "improvement_rate": 0.06
+      }
+    }
+  },
+  "resource_allocation": {
+    "recommendations": [
+      "Consider cross-training top pre-sales agents to support collections during peak periods",
+      "Implement post-sales FCR best practices in collections for improved customer experience",
+      "Expand pre-sales team capacity - highest performance but lowest volume per agent suggests underutilization",
+      "Collections team may benefit from customer experience training based on satisfaction scores"
+    ],
+    "capacity_analysis": {
+      "loan_collections": {
+        "utilization": 0.78,
+        "capacity_status": "optimal",
+        "growth_projection": "15% increase needed in Q2"
+      },
+      "pre_sales": {
+        "utilization": 0.65,
+        "capacity_status": "underutilized", 
+        "growth_projection": "Can handle 25% more volume"
+      },
+      "post_sales": {
+        "utilization": 0.85,
+        "capacity_status": "near_capacity",
+        "growth_projection": "Additional 2-3 agents needed"
+      }
+    }
+  },
+  "cross_functional_opportunities": {
+    "knowledge_sharing": [
+      "Pre-sales objection handling techniques could improve collections outcomes",
+      "Post-sales resolution frameworks applicable to collections compliance",
+      "Collections compliance expertise valuable for sales regulatory discussions"
+    ],
+    "process_improvements": [
+      "Unified CRM integration across all use cases",
+      "Standardized performance metrics and coaching frameworks",
+      "Cross-team escalation procedures for complex accounts"
+    ]
+  },
+  "trends": {
+    "loan_collections": {
+      "labels": ["Month 1", "Month 2", "Month 3"],
+      "agent_scores": [3.9, 4.1, 4.2],
+      "call_volumes": [140, 155, 155],
+      "success_rates": [0.31, 0.33, 0.34]
+    },
+    "pre_sales": {
+      "labels": ["Month 1", "Month 2", "Month 3"],
+      "agent_scores": [4.3, 4.4, 4.5],
+      "call_volumes": [85, 89, 93],
+      "success_rates": [0.25, 0.27, 0.28]
+    },
+    "post_sales": {
+      "labels": ["Month 1", "Month 2", "Month 3"], 
+      "agent_scores": [4.2, 4.3, 4.3],
+      "call_volumes": [198, 205, 206],
+      "success_rates": [0.71, 0.72, 0.73]
+    }
+  }
+}
+```
+
+</ResponseExample>
+
+## Strategic Insights
+
+### Performance Analysis
+
+The comparison provides insights across multiple dimensions:
+
+<AccordionGroup>
+  <Accordion title="Agent Performance">
+    - **Relative Scoring**: How teams compare in agent effectiveness
+    - **Consistency Metrics**: Performance stability across time periods
+    - **Improvement Rates**: Quarter-over-quarter growth trends
+    - **Skill Transferability**: Cross-functional training opportunities
+  </Accordion>
+  
+  <Accordion title="Operational Efficiency">
+    - **Resource Utilization**: Team capacity and workload distribution
+    - **Process Effectiveness**: Success rate comparisons
+    - **Volume Trends**: Call volume patterns and projections
+    - **Scalability Analysis**: Growth capacity and constraints
+  </Accordion>
+  
+  <Accordion title="Customer Experience">
+    - **Satisfaction Comparison**: Customer scores across use cases
+    - **Resolution Effectiveness**: Success rate analysis
+    - **Experience Consistency**: Service quality standardization
+    - **Improvement Opportunities**: Cross-team best practices
+  </Accordion>
+</AccordionGroup>
+
+### Resource Allocation Insights
+
+<CodeGroup>
+
+```javascript Capacity Analysis
+function analyzeCapacity(comparison) {
+  const teams = Object.entries(comparison.comparison);
+  
+  return teams.map(([useCase, data]) => ({
+    use_case: useCase,
+    calls_per_agent: data.total_calls / data.active_agents,
+    efficiency: data.efficiency_score,
+    utilization: data.utilization || 0.8, // Default if not provided
+    recommendation: getCapacityRecommendation(data)
+  }));
+}
+
+function getCapacityRecommendation(data) {
+  const callsPerAgent = data.total_calls / data.active_agents;
+  const avgCallsPerAgent = 50; // Industry benchmark
+  
+  if (callsPerAgent < avgCallsPerAgent * 0.8) {
+    return 'underutilized';
+  } else if (callsPerAgent > avgCallsPerAgent * 1.2) {
+    return 'overutilized';
+  }
+  return 'optimal';
+}
+```
+
+```python Resource Planning
+def analyze_resource_needs(comparison_data):
+    allocation = comparison_data.get('resource_allocation', {})
+    capacity = allocation.get('capacity_analysis', {})
+    
+    recommendations = []
+    
+    for use_case, analysis in capacity.items():
+        utilization = analysis.get('utilization', 0)
+        status = analysis.get('capacity_status', '')
+        
+        if utilization > 0.9:
+            recommendations.append({
+                'use_case': use_case,
+                'action': 'hire',
+                'priority': 'high',
+                'reason': f'Over-utilized at {utilization:.0%}'
+            })
+        elif utilization < 0.7:
+            recommendations.append({
+                'use_case': use_case,
+                'action': 'cross_train',
+                'priority': 'medium', 
+                'reason': f'Under-utilized at {utilization:.0%}'
+            })
+    
+    return recommendations
+```
+
+</CodeGroup>
+
+## Cross-Functional Opportunities
+
+### Knowledge Sharing
+
+The API identifies opportunities for cross-team learning:
+
+- **Skill Transfer**: High-performing techniques from one team applicable to others
+- **Process Standardization**: Successful workflows that can be replicated
+- **Training Programs**: Cross-functional skill development opportunities
+- **Best Practice Sharing**: Top performer strategies across use cases
+
+### Process Improvements
+
+- **Technology Integration**: Unified systems and tools
+- **Workflow Optimization**: Streamlined processes across teams
+- **Performance Standards**: Consistent metrics and goals
+- **Quality Assurance**: Standardized coaching and feedback
+
+## Filtering and Customization
+
+<CodeGroup>
+
+```bash Specific Use Cases
+curl -G https://api.conversight-ai.com/v1/analytics/comparison \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "use_cases[]=loan_collections" \
+  --data-urlencode "use_cases[]=pre_sales" \
+  --data-urlencode "date_range=30d"
+```
+
+```javascript Department Comparison
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/analytics/comparison?' + 
+  new URLSearchParams({
+    date_range: '90d',
+    departments: ['team_a', 'team_b'],
+    metrics: ['agent_score', 'success_rate', 'efficiency']
+  }), 
+  { headers: { 'Authorization': `Bearer ${process.env.API_KEY}` } }
+);
+
+const data = await response.json();
+
+// Compare department performance
+const deptComparison = data.comparison;
+Object.entries(deptComparison).forEach(([dept, metrics]) => {
+  console.log(`${dept}: ${metrics.average_agent_score} avg score`);
+});
+```
+
+</CodeGroup>
+
+## Error Responses
+
+<ResponseExample>
+
+```json 400 - Invalid Use Case
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid use_case in array",
+    "suggested_action": "Use valid use cases: loan_collections, pre_sales, post_sales"
+  }
+}
+```
+
+```json 400 - Insufficient Data
+{
+  "error": {
+    "code": "INSUFFICIENT_DATA",
+    "message": "Not enough data for meaningful comparison",
+    "suggested_action": "Ensure at least 10 calls per use case in the selected period"
+  }
+}
+```
+
+</ResponseExample>
+
+## Usage Notes
+
+<Note>
+  **Data Requirements**: Meaningful comparisons require at least 10 calls per use case in the selected time period. Smaller datasets may show warnings or limited insights.
+</Note>
+
+<Tip>
+  **Strategic Planning**: Use the `resource_allocation` recommendations for quarterly planning and team optimization decisions.
+</Tip>
+
+<Warning>
+  **Seasonal Variations**: Consider seasonal patterns when interpreting cross-use-case comparisons. Collections may peak at month-end, sales at quarter-end, and support during product launches.
+</Warning>

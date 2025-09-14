@@ -1,0 +1,219 @@
+---
+title: "Get Performance Trends"
+api: "GET https://api.conversight-ai.com/v1/dashboard/trends"
+description: "Retrieve time-series performance data for dashboard charts and trend analysis"
+---
+
+## Overview
+
+Get time-series performance data to power dashboard charts, trend visualizations, and historical analysis. This endpoint provides the data needed for line charts, bar graphs, and trend indicators across different time periods.
+
+## Parameters
+
+<ParamField query="use_case" type="string" required>
+  The use case to retrieve trend data for
+  <Expandable title="Use Cases">
+    - `loan_collections` - Collections performance trends
+    - `pre_sales` - Sales performance trends
+    - `post_sales` - Support performance trends
+  </Expandable>
+</ParamField>
+
+<ParamField query="period" type="string" default="30d">
+  Time period for trend analysis
+  <Expandable title="Available Periods">
+    - `7d` - Last 7 days (daily data points)
+    - `30d` - Last 30 days (weekly data points, default)
+    - `90d` - Last 90 days (weekly data points)
+    - `1y` - Last year (monthly data points)
+  </Expandable>
+</ParamField>
+
+<ParamField query="metric" type="string">
+  Specific metric to focus on (defaults to all core metrics)
+  <Expandable title="Available Metrics">
+    - `agent_score` - Agent performance scores
+    - `customer_score` - Customer satisfaction scores
+    - `success_rate` - Use case-specific success rates
+    - `call_volume` - Call volume trends
+    - `efficiency` - Operational efficiency metrics
+  </Expandable>
+</ParamField>
+
+<ParamField query="department" type="string">
+  Filter trends by specific department
+</ParamField>
+
+<ParamField query="granularity" type="string">
+  Data point granularity (overrides period defaults)
+  <Expandable title="Granularity Options">
+    - `daily` - Daily data points
+    - `weekly` - Weekly aggregated data
+    - `monthly` - Monthly aggregated data
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="use_case" type="string">
+  The use case these trends apply to
+</ResponseField>
+
+<ResponseField name="period" type="string">
+  Time period covered by the trend data
+</ResponseField>
+
+<ResponseField name="chart_data" type="object">
+  Chart-ready data structure
+  <Expandable title="Chart Data">
+    <ResponseField name="labels" type="array">Time period labels for x-axis</ResponseField>
+    <ResponseField name="datasets" type="array">Data series for chart visualization</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="use_case_trends" type="object">
+  Use case-specific trend data and insights
+</ResponseField>
+
+<ResponseField name="trend_analysis" type="object">
+  Statistical analysis of trends
+  <Expandable title="Trend Analysis">
+    <ResponseField name="overall_direction" type="string">Overall trend direction</ResponseField>
+    <ResponseField name="growth_rate" type="number">Percentage growth rate</ResponseField>
+    <ResponseField name="seasonality" type="object">Seasonal patterns detected</ResponseField>
+    <ResponseField name="volatility" type="number">Data volatility measure</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/dashboard/trends \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "use_case=loan_collections" \
+  --data-urlencode "period=90d" \
+  --data-urlencode "metric=agent_score"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/dashboard/trends?' + 
+  new URLSearchParams({
+    use_case: 'loan_collections',
+    period: '90d',
+    metric: 'success_rate',
+    department: 'collections_team_a'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const trends = await response.json();
+
+// Use with Chart.js or similar
+const chartConfig = {
+  type: 'line',
+  data: {
+    labels: trends.chart_data.labels,
+    datasets: trends.chart_data.datasets.map(dataset => ({
+      ...dataset,
+      borderColor: getColorForTrend(dataset.trend),
+      backgroundColor: getColorForTrend(dataset.trend, 0.1)
+    }))
+  }
+};
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Collections Trends Response
+{
+  "use_case": "loan_collections",
+  "period": "90d",
+  "chart_data": {
+    "labels": ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8", "Week 9", "Week 10", "Week 11", "Week 12"],
+    "datasets": [
+      {
+        "label": "Agent Performance",
+        "data": [3.8, 3.9, 4.1, 4.0, 4.2, 4.1, 4.3, 4.2, 4.4, 4.3, 4.5, 4.5],
+        "trend": "improving",
+        "color": "#10b981"
+      },
+      {
+        "label": "Customer Satisfaction", 
+        "data": [3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.7, 3.9, 3.8, 4.0, 3.9],
+        "trend": "improving",
+        "color": "#3b82f6"
+      },
+      {
+        "label": "Recovery Rate",
+        "data": [0.31, 0.32, 0.33, 0.34, 0.35, 0.34, 0.36, 0.35, 0.37, 0.36, 0.38, 0.37],
+        "trend": "improving", 
+        "color": "#f59e0b"
+      }
+    ]
+  },
+  "use_case_trends": {
+    "recovery_rate": {
+      "current": 0.37,
+      "start_of_period": 0.31,
+      "change": 0.06,
+      "change_percent": 19.4,
+      "trend": "improving",
+      "best_week": "Week 11",
+      "best_value": 0.38
+    },
+    "promise_to_pay_rate": {
+      "current": 0.62,
+      "start_of_period": 0.58,
+      "change": 0.04,
+      "change_percent": 6.9,
+      "trend": "improving"
+    },
+    "compliance_score": {
+      "current": 0.96,
+      "start_of_period": 0.94,
+      "change": 0.02,
+      "change_percent": 2.1,
+      "trend": "stable"
+    }
+  },
+  "trend_analysis": {
+    "overall_direction": "improving",
+    "growth_rate": 0.12,
+    "seasonality": {
+      "pattern_detected": true,
+      "cycle": "monthly",
+      "peak_periods": ["week_3", "week_7", "week_11"],
+      "low_periods": ["week_1", "week_5", "week_9"]
+    },
+    "volatility": 0.08,
+    "correlation_analysis": {
+      "agent_customer_correlation": 0.73,
+      "volume_performance_correlation": -0.12,
+      "strongest_predictor": "agent_score"
+    }
+  },
+  "insights": [
+    "Agent performance shows consistent upward trend with 18% improvement",
+    "Customer satisfaction following agent performance with 2-week lag",
+    "Recovery rate improvement accelerating in recent weeks",
+    "Monthly cyclical pattern suggests end-of-month performance boost"
+  ],
+  "forecasting": {
+    "next_period_prediction": {
+      "agent_score": 4.6,
+      "customer_score": 4.1,
+      "recovery_rate": 0.39,
+      "confidence": 0.82
+    }
+  }
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,178 @@
+---
+title: "List Users"
+api: "GET https://api.conversight-ai.com/v1/users"
+description: "Get paginated list of users with search, filtering, and management capabilities"
+---
+
+## Overview
+
+Retrieve a paginated list of system users with comprehensive filtering, searching, and sorting capabilities. This endpoint supports user management operations and provides detailed user information for administrative purposes.
+
+## Parameters
+
+<ParamField query="search" type="string">
+  Search users by name, email, or department
+</ParamField>
+
+<ParamField query="role" type="string">
+  Filter by user role
+  <Expandable title="Available Roles">
+    - `admin` - Administrator users
+    - `agent` - Agent users
+    - `viewer` - Read-only users
+  </Expandable>
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by user status
+  <Expandable title="Status Options">
+    - `active` - Active users (default)
+    - `inactive` - Deactivated users
+    - `all` - All users regardless of status
+  </Expandable>
+</ParamField>
+
+<ParamField query="department" type="string">
+  Filter by department or team
+</ParamField>
+
+<ParamField query="use_case_access" type="string">
+  Filter by use case access permissions
+  <Expandable title="Use Case Options">
+    - `loan_collections` - Users with collections access
+    - `pre_sales` - Users with sales access
+    - `post_sales` - Users with support access
+  </Expandable>
+</ParamField>
+
+<ParamField query="sort_by" type="string" default="name">
+  Sort order for results
+  <Expandable title="Sort Options">
+    - `name` - Alphabetical by name (default)
+    - `email` - Alphabetical by email
+    - `role` - By role hierarchy
+    - `last_login` - By last login time
+    - `created_date` - By account creation date
+  </Expandable>
+</ParamField>
+
+<ParamField query="page[size]" type="integer" default="25">
+  Number of users per page (1-100)
+</ParamField>
+
+<ParamField query="page[cursor]" type="string">
+  Pagination cursor for next page
+</ParamField>
+
+## Response
+
+<ResponseField name="users" type="array">
+  Array of user objects
+  <Expandable title="User Object">
+    <ResponseField name="id" type="string">Unique user identifier</ResponseField>
+    <ResponseField name="profile" type="object">User profile information</ResponseField>
+    <ResponseField name="role" type="object">Role information and permissions</ResponseField>
+    <ResponseField name="status" type="object">Account status and state</ResponseField>
+    <ResponseField name="last_login_at" type="string">Last login timestamp</ResponseField>
+    <ResponseField name="actions" type="object">Available management actions</ResponseField>
+    <ResponseField name="use_case_permissions" type="object">Use case access permissions</ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="page" type="object">
+  Pagination information
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl -G https://api.conversight-ai.com/v1/users \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode "role=agent" \
+  --data-urlencode "status=active" \
+  --data-urlencode "page[size]=25"
+```
+
+```javascript Node.js
+const response = await fetch(
+  'https://api.conversight-ai.com/v1/users?' + 
+  new URLSearchParams({
+    search: 'priya',
+    role: 'agent',
+    status: 'active',
+    'page[size]': '25'
+  }), 
+  {
+    headers: {
+      'Authorization': `Bearer ${process.env.API_KEY}`
+    }
+  }
+);
+
+const data = await response.json();
+console.log(`Found ${data.users.length} users`);
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Users List Response
+{
+  "users": [
+    {
+      "id": "user_rajesh_singh",
+      "profile": {
+        "name": "Rajesh Singh",
+        "email": "rajesh.s@payme.in",
+        "department": "collections_team_mumbai",
+        "phone": "+91-8377098111",
+        "location": "Mumbai, Maharashtra"
+      },
+      "role": {
+        "type": "agent",
+        "display": "Agent",
+        "permissions": ["read", "write"],
+        "assigned_date": "2023-01-15T00:00:00Z"
+      },
+      "status": {
+        "type": "active",
+        "display": "Active",
+        "last_changed": "2023-01-15T00:00:00Z",
+        "changed_by": "admin_ankit_verma"
+      },
+      "last_login_at": "2025-01-14T09:15:00Z",
+      "created_at": "2023-01-15T00:00:00Z",
+      "actions": {
+        "can_edit": true,
+        "can_deactivate": true,
+        "can_delete": false,
+        "can_reset_password": true
+      },
+      "use_case_permissions": {
+        "loan_collections": ["read"],
+        "pre_sales": ["read", "write", "admin"],
+        "post_sales": ["read"]
+      },
+      "security": {
+        "mfa_enabled": true,
+        "last_password_change": "2024-10-15T00:00:00Z",
+        "failed_login_count": 0
+      }
+    }
+  ],
+  "page": {
+    "size": 25,
+    "next_cursor": null,
+    "has_more": false
+  },
+  "summary": {
+    "total_matches": 1,
+    "active_users": 1,
+    "inactive_users": 0,
+    "filters_applied": ["role", "status", "search"]
+  }
+}
+```
+
+</ResponseExample>
